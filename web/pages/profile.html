@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EasyStream — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--s:#111118;--s2:#1a1a24;--b:#2a2a3a;--acc:#e8624a;--t:#e8e4dc;--m:#6a6880;--ok:#4aab8c;--r:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t);font-family:'DM Sans',sans-serif;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* Header */
+.hdr{position:sticky;top:0;background:rgba(10,10,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;align-items:center;gap:14px;z-index:50;}
+.hdr-back{background:none;border:none;color:var(--t);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:6px;display:flex;align-items:center;gap:6px;font-family:inherit;font-size:14px;transition:background .15s;}
+.hdr-back:hover{background:rgba(255,255,255,.08);}
+.hdr-title{font-size:16px;font-weight:600;}
+.hdr-save{margin-left:auto;background:var(--acc);color:#fff;border:none;border-radius:7px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s;}
+.hdr-save:hover{opacity:.88;}
+
+/* Banner */
+.banner-wrap{position:relative;margin-bottom:52px;}
+/* Top 10 banner overlay */
+.top10-overlay{position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(10,10,15,.95) 0%,rgba(10,10,15,.6) 60%,transparent 100%);
+  padding:10px 16px 12px;}
+.top10-overlay-label{font-size:10px;font-family:'Space Mono',monospace;text-transform:uppercase;
+  letter-spacing:.12em;color:rgba(255,255,255,.5);margin-bottom:8px;}
+.top10-overlay-label span{color:var(--acc);font-weight:700;}
+.t10-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;justify-content:center;}
+.t10-strip::-webkit-scrollbar{display:none;}
+.t10-slot{width:88px;height:124px;border-radius:8px;background:rgba(255,255,255,.1);
+  border:2px solid var(--acc);flex-shrink:0;cursor:pointer;overflow:hidden;
+  position:relative;transition:transform .15s,opacity .15s;}
+.t10-slot:hover{transform:translateY(-4px);}
+.t10-slot:hover .t10-title{opacity:1;}
+.t10-title{position:absolute;bottom:0;left:0;right:0;background:rgba(10,10,15,.88);
+  color:#fff;font-size:10px;padding:4px 5px;text-align:center;opacity:0;transition:opacity .15s;
+  line-height:1.3;word-break:break-word;}
+.t10-slot img{width:100%;height:100%;object-fit:cover;display:block;}
+.t10-slot-add{display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:rgba(255,255,255,.3);height:100%;}
+.t10-num{position:absolute;top:3px;left:3px;background:rgba(0,0,0,.75);color:#fff;
+  font-size:9px;font-family:'Space Mono',monospace;padding:1px 4px;border-radius:2px;pointer-events:none;}
+.t10-rm{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);border:none;color:#fff;
+  font-size:10px;cursor:pointer;border-radius:2px;padding:1px 5px;opacity:0;transition:opacity .15s;}
+.t10-slot:hover .t10-rm{opacity:1;}
+.banner{height:300px;background:linear-gradient(135deg,#e8624a,#6366f1,#0ea5e9);position:relative;overflow:hidden;}
+.banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
+.banner-change{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s;cursor:pointer;
+  font-size:13px;color:#fff;gap:6px;}
+.banner:hover .banner-change{opacity:1;}
+.avatar-wrap{position:absolute;bottom:-44px;left:28px;width:88px;height:88px;border-radius:50%;
+  border:4px solid var(--bg);overflow:hidden;background:var(--s2);cursor:pointer;
+  transition:opacity .15s;z-index:10;}
+.avatar-wrap:hover{opacity:.85;}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;}
+.av-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;
+  justify-content:center;opacity:0;transition:opacity .15s;border-radius:50%;font-size:11px;color:#fff;text-align:center;}
+.avatar-wrap:hover .av-overlay{opacity:1;}
+.body{padding:0 28px 80px;max-width:680px;}
+
+.uname{font-size:22px;font-weight:700;margin-bottom:4px;}
+.stats{display:flex;gap:28px;margin:14px 0 28px;}
+.stat-n{font-size:22px;font-weight:700;color:var(--acc);}
+.stat-l{font-size:11px;color:var(--m);margin-top:1px;}
+
+.section{font-size:11px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin:28px 0 12px;}
+.section-big{font-size:18px;font-family:'DM Sans',sans-serif;font-weight:700;text-transform:none;letter-spacing:0;color:var(--acc);margin:28px 0 14px;}
+/* Top 10 section */
+
+.bio-area{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:var(--r);padding:12px 16px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:14px;resize:vertical;min-height:72px;outline:none;transition:border-color .15s;}
+.bio-area:focus{border-color:var(--acc);}
+.bio-area.readonly{background:transparent;border-color:transparent;resize:none;cursor:default;pointer-events:none;padding:0;min-height:0;}
+
+/* Friends list modal */
+.friends-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:700;display:none;align-items:center;justify-content:center;padding:20px;}
+.friends-modal-bg.open{display:flex;}
+.friends-modal{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:360px;display:flex;flex-direction:column;overflow:hidden;max-height:80vh;}
+.friends-modal-head{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.friends-modal-head span{font-size:15px;font-weight:600;}
+.friends-modal-close{background:none;border:none;color:var(--m);font-size:20px;cursor:pointer;line-height:1;}
+.friends-modal-list{overflow-y:auto;padding:8px 0;}
+.friends-modal-empty{padding:24px;text-align:center;color:var(--m);font-size:13px;}
+.friends-modal-row{display:flex;align-items:center;gap:12px;padding:10px 18px;cursor:pointer;transition:background .12s;}
+.friends-modal-row:hover{background:var(--s2);}
+.friends-modal-av{width:40px;height:40px;border-radius:50%;background:var(--s2);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.friends-modal-av img{width:100%;height:100%;object-fit:cover;}
+.friends-modal-name{font-size:14px;font-weight:500;}
+
+/* Watching / Finished series */
+/* Watching / Finished grid cards */
+.series-card-grid{display:flex;flex-wrap:wrap;gap:10px;}
+.series-card{width:80px;cursor:pointer;position:relative;}
+.series-card-cover{width:80px;height:112px;border-radius:8px;background:var(--s2);overflow:hidden;position:relative;}
+.series-card-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+.series-card-cover-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.series-card-title{font-size:11px;color:var(--m);margin-top:5px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.series-card-prog{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(0,0,0,.4);}
+.series-card-prog-fill{height:100%;background:var(--acc);}
+.series-card-ep{position:absolute;bottom:3px;left:0;right:0;text-align:center;
+  font-size:10px;color:#fff;font-family:'Space Mono',monospace;
+  background:rgba(0,0,0,.72);padding:3px 4px 4px;line-height:1.3;pointer-events:none;}
+.series-card-cancel-badge{position:absolute;top:6px;right:6px;background:rgba(239,68,68,.85);
+  color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:'Space Mono',monospace;}
+.series-card-badge{position:absolute;top:4px;right:4px;background:rgba(74,171,140,.85);
+  color:#fff;font-size:9px;border-radius:3px;padding:2px 4px;font-weight:600;}
+
+
+.t10-num{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.8);color:#fff;font-size:10px;font-family:'Space Mono',monospace;padding:1px 5px;border-radius:3px;pointer-events:none;}
+.t10-rm{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.75);border:none;color:#fff;font-size:11px;cursor:pointer;border-radius:3px;padding:1px 6px;opacity:0;transition:opacity .15s;}
+.t10-slot:hover .t10-rm{opacity:1;}
+.t10-add{font-size:24px;color:var(--m);}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s);border:1px solid var(--b);border-radius:8px;padding:10px 20px;font-size:13px;opacity:0;transition:all .25s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* Watching all modal */
+.watch-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:700;display:none;align-items:center;justify-content:center;padding:20px;}
+.watch-modal-bg.open{display:flex;}
+.watch-modal{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:420px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;}
+.watch-modal-head{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.watch-modal-head span{font-size:15px;font-weight:600;}
+.watch-modal-close{background:none;border:none;color:var(--m);font-size:20px;cursor:pointer;}
+.watch-modal-body{overflow-y:auto;padding:8px 0;}
+
+/* Top10 search popup */
+.t10-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
+.t10-modal-bg.open{display:flex;}
+.t10-modal{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:380px;overflow:hidden;display:flex;flex-direction:column;max-height:80vh;}
+.t10-modal-head{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.t10-modal-title{font-size:15px;font-weight:600;}
+.t10-modal-close{background:none;border:none;color:var(--m);font-size:20px;cursor:pointer;line-height:1;}
+.t10-search-wrap{padding:12px 16px;border-bottom:1px solid var(--b);flex-shrink:0;}
+.t10-search-inp{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:9px 14px;color:var(--t);font-family:inherit;font-size:14px;outline:none;}
+.t10-search-inp:focus{border-color:var(--acc);}
+.t10-results{overflow-y:auto;flex:1;}
+.t10-result{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,255,255,.04);}
+.t10-result:hover{background:var(--s2);}
+.t10-result-cover{width:36px;height:50px;border-radius:4px;object-fit:cover;background:var(--s2);flex-shrink:0;}
+.t10-result-title{font-size:14px;font-weight:500;}
+.t10-result-meta{font-size:11px;color:var(--m);margin-top:2px;}
+.t10-empty{padding:24px;text-align:center;color:var(--m);font-size:13px;}
+
+@media (max-width: 768px) {
+  .prof-banner { height: 160px; }
+  .prof-content { padding: 10px 12px; }
+  .prof-name { font-size: 18px; }
+  .section { padding: 14px 12px 6px; font-size: 12px; }
+  .series-card-grid { gap: 8px; padding: 8px 12px; }
+  .watching-modal .series-card-grid { padding: 8px; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <button class="hdr-back" onclick="history.back()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </button>
+  <span class="hdr-title">Profile</span>
+  <button class="hdr-save" onclick="saveProfile()">Save</button>
+</header>
+
+<div class="banner-wrap">
+  <div class="banner" id="banner">
+    <img class="banner-img" id="banner-img" src="" alt="">
+    <div class="banner-change" id="banner-change-btn" onclick="document.getElementById('banner-inp').click()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Change Banner
+    </div>
+  </div>
+  <!-- Top 10 overlay strip at bottom of banner -->
+  <div class="top10-overlay" id="top10-overlay">
+    <div class="t10-strip" id="t10-grid"></div>
+  </div>
+  <!-- Avatar sits on the wrapper, overlapping banner bottom -->
+  <div class="avatar-wrap" onclick="document.getElementById('av-inp').click()" title="Change avatar">
+    <div class="avatar-ph" id="av-ph">👤</div>
+    <img id="av-img" src="" alt="" style="display:none">
+    <div class="av-overlay">📷<br>Change</div>
+  </div>
+  <input type="file" id="av-inp"     accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+  <input type="file" id="banner-inp" accept="image/*" style="display:none" onchange="uploadBanner(this)">
+</div>
+
+<div class="body">
+  <div class="uname" id="uname">Loading…</div>
+  <div class="stats">
+    <div><div class="stat-n" id="stat-eps">—</div><div class="stat-l">Episodes watched</div></div>
+    <div onclick="openFriendsModal()" style="cursor:pointer;" title="View friends"><div class="stat-n" id="stat-fr">—</div><div class="stat-l" style="text-decoration:underline dotted;text-underline-offset:3px;">Friends</div></div>
+  </div>
+
+  <!-- Bio: shown always to owner, hidden to others if empty -->
+  <div id="bio-section">
+    <div class="section">About</div>
+    <textarea class="bio-area" id="bio" placeholder="Write something about yourself…" rows="3"></textarea>
+  </div>
+
+<div id="top10-section" style="display:none"></div>
+
+  <!-- Watching now -->
+  <div id="watching-section" style="display:none">
+    <div class="section" style="display:flex;align-items:center;justify-content:space-between;">
+      Watching
+      <button id="watching-show-all" onclick="openWatchingModal()" style="display:none;background:none;border:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:inherit;padding:0;">Show all</button>
+    </div>
+    <div id="watching-list"></div>
+  </div>
+
+  <!-- Finished -->
+  <div id="finished-section" style="display:none">
+    <div class="section">Finished</div>
+    <div id="finished-list"></div>
+  </div>
+
+  <div id="cancelled-section" style="display:none">
+    <div class="section" style="color:#ef4444">Cancelled</div>
+    <div id="cancelled-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SERVER_MODE = !!(document.querySelector('meta[name="server-mode"]')?.content === 'true'
+  || window.location.protocol !== 'file:');
+let _isOwnProfile = true;  // set in init()
+let _t10PickIdx   = -1;    // which slot we're filling
+let _profile = null;
+let _library = [];
+let _libMap  = {};
+
+async function init() {
+  const userId = new URLSearchParams(location.search).get('userId') || '';
+  const isOwn  = !userId;
+
+  try {
+    // Always fetch profile (works for own or friend)
+    const pr = await fetch('/api/profile' + (userId ? '?userId='+encodeURIComponent(userId) : ''), {credentials:'include'}).then(r=>r.json());
+    if (!pr || !pr.username) throw new Error('Profile load failed');
+    _profile = pr;
+
+    // Only need library for top10 rendering
+    try {
+      const lr = await fetch('/api/library', {credentials:'include'}).then(r=>r.json());
+      _library = Array.isArray(lr) ? lr : [];
+      _library.forEach(s => _libMap[s.id] = s);
+    } catch {}
+
+    _isOwnProfile = isOwn;
+    _profileUserId = userId;
+    document.getElementById('uname').textContent       = pr.username || '';
+    document.getElementById('stat-eps').textContent    = pr.episodesWatched ?? 0;
+    document.getElementById('stat-fr').textContent     = pr.friendCount ?? 0;
+    document.getElementById('bio').value               = pr.bio || '';
+
+    if (pr.avatar) {
+      const avImg = document.getElementById('av-img');
+      if (avImg) { avImg.src = pr.avatar + '?t=' + Date.now(); avImg.style.display = 'block'; document.getElementById('av-ph').style.display = 'none'; }
+    }
+    if (pr.banner) {
+      const bi = document.getElementById('banner-img');
+      if (bi) { bi.src = pr.banner + '?t=' + Date.now(); bi.style.display = 'block'; }
+    }
+    // Hide banner change button for non-owners
+    if (!isOwn) {
+      const bc = document.getElementById('banner-change-btn');
+      if (bc) bc.style.display = 'none';
+    }
+
+    renderTop10(pr.top10 || []);
+
+    // Bio visibility
+    const bioSec = document.getElementById('bio-section');
+    if (!isOwn && !pr.bio) {
+      if (bioSec) bioSec.style.display = 'none';
+    }
+
+    // Load watching / finished
+    try {
+      const actUrl = '/api/profile/activity' + (userId ? '?userId='+encodeURIComponent(userId) : '');
+      const act = await fetch(actUrl, {credentials:'include'}).then(r=>r.json());
+      renderActivity(act.watching||[], act.finished||[], _libMap, act.cancelled||[]);
+    } catch {}
+
+    // Hide edit controls when viewing someone else
+    if (!isOwn) {
+      document.querySelector('.av-overlay')?.style && (document.querySelector('.av-overlay').style.display='none');
+      document.getElementById('av-inp').style.display = 'none';
+      document.querySelectorAll('.hdr-save, .save-btn').forEach(el => el.style.display='none');
+      // Replace textarea with plain div for friend profiles — no cursor, no resize
+      const bioArea = document.getElementById('bio');
+      if (bioArea && pr.bio) {
+        const bioDiv = document.createElement('div');
+        bioDiv.style.cssText = 'font-size:14px;color:var(--m);line-height:1.6;padding:4px 0;';
+        bioDiv.textContent = pr.bio;
+        bioArea.replaceWith(bioDiv);
+      } else if (bioArea) {
+        // No bio — hide entire section
+        document.getElementById('bio-section').style.display = 'none';
+      }
+      // Update header title
+      document.querySelector('.hdr-title').textContent = pr.username + "'s Profile";
+    }
+
+  } catch(e) {
+    console.error('Profile load error:', e);
+    document.getElementById('uname').textContent = 'Failed to load';
+  }
+}
+
+function renderTop10(top10) {
+  const strip   = document.getElementById('t10-grid');
+  const overlay = document.getElementById('top10-overlay');
+  const section = document.getElementById('top10-section');
+  const filled  = (top10 || []).filter(Boolean);
+
+  // Hide for friends if empty
+  if (!_isOwnProfile && !filled.length) {
+    if (overlay) overlay.style.display = 'none';
+    return;
+  }
+  if (overlay) overlay.style.display = 'block';
+
+  strip.innerHTML = '';
+  const items = _isOwnProfile
+    ? Array.from({length:10}, (_,i) => top10[i] || null)
+    : filled;
+
+  items.forEach((sid, i) => {
+    const s    = sid ? _libMap[sid] : null;
+    const slot = document.createElement('div');
+    slot.className = 't10-slot';
+
+    const num = document.createElement('span');
+    num.className = 't10-num';
+    num.textContent = i + 1;
+    slot.appendChild(num);
+
+    if (s) {
+      if (s.cover) {
+        const img = document.createElement('img');
+        img.src = s.cover.startsWith('http') ? '/api/proxy/image?url=' + encodeURIComponent(s.cover) : s.cover;
+        img.alt = s.title;
+        slot.appendChild(img);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 't10-slot-add'; ph.style.fontSize = '12px'; ph.textContent = s.title.slice(0,6);
+        slot.appendChild(ph);
+      }
+      slot.title = s.title;
+      const titleEl = document.createElement('div');
+      titleEl.className = 't10-title';
+      titleEl.textContent = s.title;
+      slot.appendChild(titleEl);
+      slot.onclick = () => location.href = '/series/' + encodeURIComponent(s.id);
+      if (_isOwnProfile) {
+        const rm = document.createElement('button');
+        rm.className = 't10-rm'; rm.textContent = '✕';
+        rm.onclick = e => { e.stopPropagation(); removeTop10(i); };
+        slot.appendChild(rm);
+      }
+    } else if (_isOwnProfile) {
+      const ph = document.createElement('div');
+      ph.className = 't10-slot-add'; ph.textContent = '+';
+      slot.appendChild(ph);
+      slot.onclick = () => openT10Modal(i);
+    }
+
+    strip.appendChild(slot);
+  });
+}
+
+function removeTop10(idx) {
+  if (!_profile) return;
+  const t = [...(_profile.top10 || [])];
+  t[idx] = null;
+  _profile.top10 = t;
+  renderTop10(t);
+}
+
+function openT10Modal(idx) {
+  _t10PickIdx = idx;
+  document.getElementById('t10-modal').classList.add('open');
+  const inp = document.getElementById('t10-search-inp');
+  inp.value = '';
+  filterT10Results('');
+  setTimeout(() => inp.focus(), 50);
+}
+function closeT10Modal() {
+  document.getElementById('t10-modal').classList.remove('open');
+  _t10PickIdx = -1;
+}
+function filterT10Results(q) {
+  const results = document.getElementById('t10-results');
+  const matches = q.trim()
+    ? _library.filter(s => s.title.toLowerCase().includes(q.toLowerCase()))
+    : _library.slice(0, 30);
+  if (!matches.length) {
+    results.innerHTML = '<div class="t10-empty">No series found</div>';
+    return;
+  }
+  results.innerHTML = '';
+  matches.slice(0, 40).forEach(s => {
+    const row = document.createElement('div');
+    row.className = 't10-result';
+    row.onclick   = () => selectT10Series(s.id);
+    if (s.cover) {
+      const img = document.createElement('img');
+      img.className = 't10-result-cover';
+      img.src = s.cover.startsWith('http') ? '/api/proxy/image?url=' + encodeURIComponent(s.cover) : s.cover;
+      img.alt = s.title;
+      row.appendChild(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 't10-result-cover';
+      ph.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:18px;';
+      ph.textContent = '🎬';
+      row.appendChild(ph);
+    }
+    const info = document.createElement('div');
+    info.innerHTML = '<div class="t10-result-title">' + s.title + '</div>'
+      + '<div class="t10-result-meta">' + [s.year, (s.episodes?.length||0)+' eps'].filter(Boolean).join(' · ') + '</div>';
+    row.appendChild(info);
+    results.appendChild(row);
+  });
+}
+function selectT10Series(sid) {
+  if (_t10PickIdx < 0 || !_profile) return;
+  const t = Array.from({length:10}, (_,i) => (_profile.top10||[])[i] || null);
+  t[_t10PickIdx] = sid;
+  _profile.top10 = t;
+  renderTop10(t);
+  closeT10Modal();
+}
+
+function fmtTime(s) {
+  if (!s) return '';
+  return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+}
+
+let _allWatching = [];
+
+function buildSeriesCard(s, container, opts={}) {
+  const cover = s.cover
+    ? (s.cover.startsWith('http') ? '/api/proxy/image?url='+encodeURIComponent(s.cover) : s.cover)
+    : '';
+  const card = document.createElement('div');
+  card.className = 'series-card';
+  card.title = s.title;
+  card.onclick = () => { location.href = '/series/' + encodeURIComponent(s.id); };
+
+  const coverWrap = document.createElement('div');
+  coverWrap.className = 'series-card-cover';
+
+  if (cover) {
+    const img = document.createElement('img'); img.src = cover; img.alt = s.title;
+    coverWrap.appendChild(img);
+  } else {
+    const ph = document.createElement('div'); ph.className = 'series-card-cover-ph'; ph.textContent = '🎬';
+    coverWrap.appendChild(ph);
+  }
+
+  // Episode + time overlay for watching
+  if (opts.showProgress && s.episode) {
+    const epLabel = document.createElement('div');
+    epLabel.className = 'series-card-ep';
+    const timePart = s.position > 30 ? ' · ' + fmtTime(s.position) : '';
+    epLabel.textContent = 'Ep ' + s.episode + timePart;
+    coverWrap.appendChild(epLabel);
+    // Progress bar underneath
+    if (s.total > 0) {
+      const pct  = Math.round(((parseInt(s.episode)||0) / s.total) * 100);
+      const prog = document.createElement('div'); prog.className = 'series-card-prog';
+      const fill = document.createElement('div'); fill.className = 'series-card-prog-fill'; fill.style.width = pct+'%';
+      prog.appendChild(fill); coverWrap.appendChild(prog);
+    }
+  }
+
+  // Badge for completed
+  if (opts.badge) {
+    const badge = document.createElement('div'); badge.className = 'series-card-badge'; badge.textContent = '✓';
+    coverWrap.appendChild(badge);
+  }
+  // Badge for cancelled
+  if (opts.cancelBadge) {
+    const badge = document.createElement('div'); badge.className = 'series-card-cancel-badge'; badge.textContent = '✕';
+    coverWrap.appendChild(badge);
+  }
+  // Badge for cancelled
+  if (opts.cancelBadge) {
+    const badge = document.createElement('div'); badge.className = 'series-card-cancel-badge'; badge.textContent = '✕';
+    coverWrap.appendChild(badge);
+  }
+
+  card.appendChild(coverWrap);
+  const title = document.createElement('div'); title.className = 'series-card-title'; title.textContent = s.title;
+  card.appendChild(title);
+  container.appendChild(card);
+}
+function buildSeriesRow(s, container) { buildSeriesCard(s, container, {showProgress:true}); }
+
+function renderActivity(watching, finished, libMap, cancelled) {
+  _allWatching = watching;
+
+  // Watching section — show max 5, "Show all" if more
+  const watchSec  = document.getElementById('watching-section');
+  const watchList = document.getElementById('watching-list');
+  const showAllBtn= document.getElementById('watching-show-all');
+  if (watching.length) {
+    watchSec.style.display = '';
+    watchList.innerHTML = '';
+    const wGrid = document.createElement('div'); wGrid.className = 'series-card-grid';
+    watching.slice(0, 5).forEach(s => buildSeriesCard(s, wGrid, {showProgress:true}));
+    watchList.appendChild(wGrid);
+    if (showAllBtn) showAllBtn.style.display = watching.length > 5 ? 'block' : 'none';
+  } else if (watchSec) { watchSec.style.display = 'none'; }
+
+  // Finished section
+  const finSec  = document.getElementById('finished-section');
+  const finList = document.getElementById('finished-list');
+  if (finished.length) {
+    finSec.style.display = '';
+    finList.innerHTML = '';
+    const fGrid = document.createElement('div'); fGrid.className = 'series-card-grid';
+    finished.forEach(s => buildSeriesCard(s, fGrid, {badge:true}));
+    finList.appendChild(fGrid);
+  } else if (finSec) { finSec.style.display = 'none'; }
+
+  // Cancelled section
+  const canSec  = document.getElementById('cancelled-section');
+  const canList = document.getElementById('cancelled-list');
+  if (canSec) {
+    if (cancelled && cancelled.length) {
+      canSec.style.display = '';
+      canList.innerHTML = '';
+      const cGrid = document.createElement('div'); cGrid.className = 'series-card-grid';
+      cancelled.forEach(s => buildSeriesCard(s, cGrid, {showProgress:true, cancelBadge:true}));
+      canList.appendChild(cGrid);
+    } else { canSec.style.display = 'none'; }
+  }
+}
+
+function openWatchingModal() {
+  const modal = document.getElementById('watch-modal');
+  const list  = document.getElementById('watch-modal-list');
+  list.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'series-card-grid';
+  grid.style.padding = '12px 16px';
+  _allWatching.forEach(s => buildSeriesCard(s, grid, {showProgress:true}));
+  list.appendChild(grid);
+  modal.classList.add('open');
+}
+function closeWatchingModal() {
+  document.getElementById('watch-modal').classList.remove('open');
+}
+
+let _profileUserId = '';
+
+async function openFriendsModal() {
+  document.getElementById('friends-modal').classList.add('open');
+  const list = document.getElementById('friends-modal-list');
+  list.innerHTML = '<div class="friends-modal-empty">Loading…</div>';
+  try {
+    const uid = _profileUserId;
+    const d = await fetch('/api/profile/friends' + (uid ? '?userId='+encodeURIComponent(uid) : ''), {credentials:'include'}).then(r=>r.json());
+    const friends = d.friends || [];
+    document.getElementById('friends-modal-title').textContent = 'Friends (' + friends.length + ')';
+    if (!friends.length) {
+      list.innerHTML = '<div class="friends-modal-empty">No friends yet</div>';
+      return;
+    }
+    list.innerHTML = '';
+    friends.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'friends-modal-row';
+      row.onclick = () => { closeFriendsModal(); location.href = '/profile?userId=' + encodeURIComponent(f.id); };
+      const av = document.createElement('div');
+      av.className = 'friends-modal-av';
+      av.innerHTML = f.avatar ? '<img src="'+f.avatar+'" alt="">' : '👤';
+      const name = document.createElement('div');
+      name.className = 'friends-modal-name';
+      name.textContent = f.username;
+      row.appendChild(av);
+      row.appendChild(name);
+      list.appendChild(row);
+    });
+  } catch { document.getElementById('friends-modal-list').innerHTML = '<div class="friends-modal-empty">Failed to load</div>'; }
+}
+function closeFriendsModal() {
+  document.getElementById('friends-modal').classList.remove('open');
+}
+
+async function saveProfile() {
+  if (!_profile) return;
+  const bio   = document.getElementById('bio').value;
+  const top10 = (_profile.top10 || []).filter(Boolean);
+  try {
+    const r = await fetch('/api/profile/save', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ bio, top10 })
+    });
+    if ((await r.json()).ok) toast('✓ Profile saved');
+    else toast('Save failed');
+  } catch { toast('Save failed'); }
+}
+
+async function uploadBanner(inp) {
+  const file = inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const r = await fetch('/api/profile/banner', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ image: e.target.result }),
+        credentials: 'include'
+      });
+      const d = await r.json();
+      if (d.ok) {
+        const bi = document.getElementById('banner-img');
+        bi.src = e.target.result;
+        bi.style.display = 'block';
+        toast('✓ Banner updated');
+      } else { toast('Upload failed'); }
+    } catch { toast('Upload failed'); }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadAvatar(inp) {
+  const file = inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const r = await fetch('/api/profile/avatar', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ image: e.target.result })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('av-img').src = e.target.result;
+        document.getElementById('av-img').style.display = 'block';
+        document.getElementById('av-ph').style.display  = 'none';
+        toast('✓ Avatar updated');
+      }
+    } catch { toast('Upload failed'); }
+  };
+  reader.readAsDataURL(file);
+}
+
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+init();
+if(typeof initFabs==="function") initFabs();
+</script>
+<!-- ── FRIENDS + MESSAGES FABs (shared across pages) ── -->
+<style>
+/* FAB shared */
+#msg-fab-wrap{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:88px;z-index:500;}
+#friends-fab-wrap{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:24px;z-index:500;}
+.fab-btn{width:48px;height:48px;border-radius:50%;background:#111118;border:1px solid #2a2a3a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:background .15s;position:relative;}
+.fab-btn:hover{background:#1a1a24;}
+.fab-btn svg{width:22px;height:22px;color:#e8e4dc;position:absolute;transition:opacity .2s;}
+.fab-btn .icon-normal{opacity:1;}
+.fab-btn .icon-alert{opacity:0;}
+.fab-btn.has-unread .icon-normal{opacity:0;}
+.fab-btn.has-unread .icon-alert{opacity:1;}
+@keyframes fab-pulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 0 0 rgba(232,98,74,.6);}50%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 0 8px rgba(232,98,74,0);}}
+.fab-btn.has-unread{animation:fab-pulse 1.8s ease-in-out infinite;border-color:#e8624a;}
+.fab-friends-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;background:#e8624a;border-radius:9px;font-size:10px;font-family:monospace;color:#fff;display:none;align-items:center;justify-content:center;padding:0 4px;border:2px solid #0a0a0f;}
+.fab-friends-badge.vis{display:flex;}
+/* Panels */
+.fab-panel{width:300px;max-height:460px;background:#111118;border:1px solid #2a2a3a;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:none;flex-direction:column;overflow:hidden;margin-bottom:8px;}
+.fab-panel.open{display:flex;}
+.fp-header{padding:13px 16px;border-bottom:1px solid #2a2a3a;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.fp-header-title{font-size:14px;font-weight:600;color:#e8e4dc;}
+.fp-close{background:none;border:none;color:#6a6880;font-size:18px;cursor:pointer;line-height:1;}
+.fp-tabs{display:flex;border-bottom:1px solid #2a2a3a;flex-shrink:0;}
+.fp-tab{flex:1;padding:8px;font-size:12px;font-family:inherit;background:none;border:none;color:#6a6880;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s;}
+.fp-tab.active{color:#e8624a;border-bottom-color:#e8624a;}
+.fp-body{flex:1;overflow-y:auto;}
+.fp-row{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;}
+.fp-row:hover{background:rgba(255,255,255,.05);}
+.fp-av{width:36px;height:36px;border-radius:50%;background:#1a1a24;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;overflow:hidden;}
+.fp-av img{width:100%;height:100%;object-fit:cover;}
+.fp-info{flex:1;min-width:0;}
+.fp-name{font-size:13px;font-weight:500;color:#e8e4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fp-sub{font-size:11px;color:#6a6880;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fp-online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;}
+.fp-badge{background:#e8624a;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;flex-shrink:0;}
+.fp-add-row{padding:10px 14px;border-bottom:1px solid #2a2a3a;display:flex;gap:6px;}
+.fp-add-inp{flex:1;background:#1a1a24;border:1px solid #2a2a3a;border-radius:6px;padding:7px 10px;color:#e8e4dc;font-family:inherit;font-size:12px;outline:none;}
+.fp-add-inp:focus{border-color:#e8624a;}
+.fp-add-btn{background:#e8624a;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer;font-weight:600;}
+.fp-empty{padding:20px;text-align:center;color:#6a6880;font-size:13px;}
+/* Chat panel */
+.cp-panel{width:300px;max-height:460px;background:#111118;border:1px solid #2a2a3a;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:none;flex-direction:column;overflow:hidden;margin-bottom:8px;}
+.cp-panel.open{display:flex;}
+.cp-header{padding:11px 14px;border-bottom:1px solid #2a2a3a;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.cp-back{background:none;border:none;color:#6a6880;font-size:20px;cursor:pointer;line-height:1;padding:0 2px;}
+.cp-av-sm{width:28px;height:28px;border-radius:50%;background:#1a1a24;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.cp-av-sm img{width:100%;height:100%;object-fit:cover;}
+.cp-name{font-size:13px;font-weight:600;flex:1;color:#e8e4dc;}
+.cp-close{background:none;border:none;color:#6a6880;font-size:18px;cursor:pointer;}
+.cp-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-height:0;}
+.cm{display:flex;flex-direction:column;max-width:82%;}
+.cm.me{align-self:flex-end;align-items:flex-end;}
+.cm.them{align-self:flex-start;}
+.cm-bub{padding:7px 12px;border-radius:12px;font-size:13px;line-height:1.4;}
+.cm.me .cm-bub{background:#e8624a;color:#fff;border-bottom-right-radius:3px;}
+.cm.them .cm-bub{background:#1a1a24;color:#e8e4dc;border-bottom-left-radius:3px;}
+.cm-t{font-size:10px;color:#6a6880;margin-top:2px;}
+.cp-input-row{padding:9px 11px;border-top:1px solid #2a2a3a;display:flex;gap:7px;flex-shrink:0;}
+.cp-inp{flex:1;background:#1a1a24;border:1px solid #2a2a3a;border-radius:16px;padding:8px 13px;color:#e8e4dc;font-family:inherit;font-size:13px;outline:none;resize:none;}
+.cp-inp:focus{border-color:#e8624a;}
+.cp-send{width:34px;height:34px;border-radius:50%;background:#e8624a;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* Msg panel */
+.mp-thread{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,255,255,.04);}
+.mp-thread:hover{background:rgba(255,255,255,.05);}
+.mp-from{font-size:13px;color:#e8e4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mp-thread.unread .mp-from{font-weight:700;}
+.mp-preview{font-size:11px;color:#6a6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.mp-ubadge{background:#e8624a;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;flex-shrink:0;}
+</style>
+
+<!-- Messages FAB -->
+<div id="msg-fab-wrap" style="display:flex;flex-direction:column;align-items:flex-end;">
+  <div class="fab-panel" id="msg-panel">
+    <div class="fp-header">
+      <span class="fp-header-title">Messages</span>
+      <button class="fp-close" onclick="closeMsgPanel()">✕</button>
+    </div>
+    <div class="fp-body" id="mp-list"><div class="fp-empty">No messages yet</div></div>
+  </div>
+  <button class="fab-btn" id="msg-fab-btn" onclick="toggleMsgPanel()" title="Messages">
+    <!-- Normal icon -->
+    <svg class="icon-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <!-- Alert icon (orange, shown when unread) -->
+    <svg class="icon-alert" viewBox="0 0 24 24" fill="none" stroke="#e8624a" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="10" r="2" fill="#e8624a" stroke="none"/><circle cx="7.5" cy="10" r="1.5" fill="#e8624a" stroke="none"/><circle cx="16.5" cy="10" r="1.5" fill="#e8624a" stroke="none"/></svg>
+  </button>
+</div>
+
+<!-- Friends FAB -->
+<div id="friends-fab-wrap" style="display:flex;flex-direction:column;align-items:flex-end;">
+  <div class="fab-panel" id="friends-panel">
+    <div class="fp-header">
+      <span class="fp-header-title">Friends</span>
+      <button class="fp-close" onclick="closeFriendsPanel()">✕</button>
+    </div>
+    <div class="fp-tabs">
+      <button class="fp-tab active" id="fp-tab-online" onclick="switchTab('online')">Online</button>
+      <button class="fp-tab" id="fp-tab-all" onclick="switchTab('all')">All</button>
+      <button class="fp-tab" id="fp-tab-add" onclick="switchTab('add')">Add</button>
+    </div>
+    <div class="fp-body" id="fp-body"></div>
+  </div>
+  <div class="cp-panel" id="cp-panel">
+    <div class="cp-header">
+      <button class="cp-back" onclick="closeChat()">‹</button>
+      <div class="cp-av-sm" id="cp-av"><span>👤</span></div>
+      <span class="cp-name" id="cp-name"></span>
+      <button class="cp-close" onclick="closeChatAndAll()">✕</button>
+    </div>
+    <div class="cp-msgs" id="cp-msgs"></div>
+    <div class="cp-input-row">
+      <textarea class="cp-inp" id="cp-inp" placeholder="Message…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button class="cp-send" onclick="sendMsg()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
+  <button class="fab-btn" onclick="toggleFriendsPanel()" title="Friends" style="position:relative;">
+    <svg class="icon-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="fab-friends-badge" id="fab-fr-badge"></span>
+  </button>
+</div>
+<!-- Watching all modal -->
+<div class="watch-modal-bg" id="watch-modal" onclick="if(event.target===this)closeWatchingModal()">
+  <div class="watch-modal">
+    <div class="watch-modal-head">
+      <span>All Watching</span>
+      <button class="watch-modal-close" onclick="closeWatchingModal()">✕</button>
+    </div>
+    <div class="watch-modal-body" id="watch-modal-list"></div>
+  </div>
+</div>
+
+<!-- Friends list modal -->
+<div class="friends-modal-bg" id="friends-modal" onclick="if(event.target===this)closeFriendsModal()">
+  <div class="friends-modal">
+    <div class="friends-modal-head">
+      <span id="friends-modal-title">Friends</span>
+      <button class="friends-modal-close" onclick="closeFriendsModal()">✕</button>
+    </div>
+    <div class="friends-modal-list" id="friends-modal-list">
+      <div class="friends-modal-empty">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Top 10 search modal -->
+<div class="t10-modal-bg" id="t10-modal" onclick="if(event.target===this)closeT10Modal()">
+  <div class="t10-modal">
+    <div class="t10-modal-head">
+      <span class="t10-modal-title">Add to Top 10</span>
+      <button class="t10-modal-close" onclick="closeT10Modal()">✕</button>
+    </div>
+    <div class="t10-search-wrap">
+      <input class="t10-search-inp" id="t10-search-inp" type="text" placeholder="Search series…"
+        oninput="filterT10Results(this.value)" autocomplete="off" autocorrect="off">
+    </div>
+    <div class="t10-results" id="t10-results">
+      <div class="t10-empty">Type to search</div>
+    </div>
+  </div>
+</div>
+<script>
+// ── SHARED FAB JS (friends + messages panels + presence + SSE) ──────────────
+const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function goToProfile(userId, e) { if(e){e.stopPropagation();} location.href='/profile?userId='+encodeURIComponent(userId); }
+// FAB shared state - use window to avoid redeclaration conflicts
+window._myId       = window._myId      ?? null;
+window._fpTab      = window._fpTab     ?? 'online';
+window._fpFriends  = window._fpFriends ?? [];
+window._fpOnline   = window._fpOnline  ?? [];
+window._chatFriend = window._chatFriend?? null;
+window._chatPoll   = window._chatPoll  ?? null;
+window._msgOpen    = window._msgOpen   ?? false;
+window._sseSource  = window._sseSource ?? null;
+
+// ── Presence ─────────────────────────────────────────────────────────────────
+function startPresence() {
+  sendPresencePing();
+  setInterval(sendPresencePing, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sendPresencePing(); });
+}
+function sendPresencePing() {
+  const sid = (typeof curSeries !== 'undefined' && curSeries?.id) ? curSeries.id : '';
+  const ep  = (typeof curEpIdx  !== 'undefined' && curEpIdx  != null) ? curEpIdx : '';
+  fetch('/api/online/ping?sid=' + encodeURIComponent(sid) + '&ep=' + ep, {credentials:'include'}).catch(()=>{});
+}
+
+// ── Poll unread count every 8s (simple, no thread starvation) ─────────────────
+function startSSE() {
+  // Named startSSE for compatibility but uses simple polling
+  pollUnread();
+  setInterval(pollUnread, 5000);
+}
+async function pollUnread() {
+  try { const d = await fetch('/api/unread',{credentials:'include'}).then(r=>r.json()); applyUnread(d.unread||0); } catch{}
+}
+function applyUnread(count) {
+  const btn = document.getElementById('msg-fab-btn');
+  if (btn) btn.classList.toggle('has-unread', count > 0);
+  const badge = document.getElementById('fab-fr-badge');
+  if (badge) { badge.textContent = count > 0 ? count : ''; badge.classList.toggle('vis', count > 0); }
+  if (_msgOpen) loadMsgPanel();
+}
+
+// ── Get my ID ────────────────────────────────────────────────────────────────
+async function getMyId() {
+  if (_myId) return _myId;
+  try { const d = await fetch('/api/auth/me',{credentials:'include'}).then(r=>r.json()); _myId = d?.user?.id; } catch{}
+  return _myId;
+}
+
+// ── Messages panel ───────────────────────────────────────────────────────────
+function toggleMsgPanel() {
+  _msgOpen = !_msgOpen;
+  document.getElementById('msg-panel').classList.toggle('open', _msgOpen);
+  closeFriendsPanel();
+  if (_msgOpen) loadMsgPanel();
+}
+function closeMsgPanel() { _msgOpen = false; document.getElementById('msg-panel').classList.remove('open'); }
+
+async function loadMsgPanel() {
+  const list = document.getElementById('mp-list');
+  list.innerHTML = '<div class="fp-empty">Loading…</div>';
+  try {
+    const myId   = await getMyId();
+    const fr     = await fetch('/api/friends',{credentials:'include'}).then(r=>r.json());
+    const friends = fr.friends || [];
+    if (!friends.length) { list.innerHTML = '<div class="fp-empty">Add friends to chat</div>'; return; }
+    const threads = await Promise.all(friends.map(async f => {
+      try {
+        const d = await fetch('/api/messages?friendId='+f.id,{credentials:'include'}).then(r=>r.json());
+        const msgs = d.messages||[];
+        return {f, unread:msgs.filter(m=>m.to===myId&&!m.read).length, last:msgs[msgs.length-1]||null};
+      } catch { return {f, unread:0, last:null}; }
+    }));
+    threads.sort((a,b)=>(b.unread-a.unread)||((b.last?.ts||0)-(a.last?.ts||0)));
+    const shown = threads.filter(t=>t.last||t.unread);
+    if (!shown.length) { list.innerHTML = '<div class="fp-empty">No messages yet</div>'; return; }
+    list.innerHTML = shown.map(({f,unread,last}) => {
+      let prev = '';
+      if (last) {
+        if (last.wt) prev = '🎬 Watch Together invite';
+        else if (last.series) prev = '🎬 ' + (last.series.title || 'Series');
+        else prev = (last.from===myId?'You: ':'')+last.text;
+      }
+      return '<div class="mp-thread '+(unread?'unread':'')+'" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="mp-from">'+_esc(f.username)+'</div><div class="mp-preview">'+_esc(prev.slice(0,50))+'</div></div>'+(unread?'<span class="mp-ubadge">'+unread+'</span>':'')+'</div>';
+    }).join('');
+  } catch { list.innerHTML = '<div class="fp-empty">Failed to load</div>'; }
+}
+
+// ── Friends panel ─────────────────────────────────────────────────────────────
+function toggleFriendsPanel() {
+  const p = document.getElementById('friends-panel');
+  const isOpen = p.classList.contains('open');
+  if (isOpen) { closeFriendsPanel(); }
+  else { closeMsgPanel(); p.classList.add('open'); loadFriendsPanel(); }
+}
+function closeFriendsPanel() {
+  document.getElementById('friends-panel').classList.remove('open');
+  document.getElementById('cp-panel').classList.remove('open');
+  clearInterval(_chatPoll); _chatPoll = null;
+}
+
+function switchTab(tab) {
+  _fpTab = tab;
+  ['online','all','add'].forEach(t => document.getElementById('fp-tab-'+t)?.classList.toggle('active', t===tab));
+  renderFpTab();
+}
+
+async function loadFriendsPanel() {
+  try {
+    const [fr, on] = await Promise.all([
+      fetch('/api/friends',{credentials:'include'}).then(r=>r.json()),
+      fetch('/api/friends/online',{credentials:'include'}).then(r=>r.json()),
+    ]);
+    _fpFriends = fr.friends||[];
+    _fpOnline  = on.online||[];
+  } catch {}
+  renderFpTab();
+}
+
+function renderFpTab() {
+  const body = document.getElementById('fp-body');
+  if (!body) return;
+  if (_fpTab === 'online') {
+    body.innerHTML = _fpOnline.length ? _fpOnline.map(f =>
+      '<div class="fp-row" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="fp-name">'+_esc(f.username)+'</div><div class="fp-sub">▶ '+_esc(f.seriesTitle||'Watching…')+(f.episode!=null?' · Ep '+f.episode:'')+'</div></div><div class="fp-online-dot"></div></div>'
+    ).join('') : '<div class="fp-empty">No friends online</div>';
+  } else if (_fpTab === 'all') {
+    body.innerHTML = _fpFriends.length ? _fpFriends.map(f =>
+      '<div class="fp-row" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="fp-name">'+_esc(f.username)+'</div><div class="fp-sub">Tap to message</div></div></div>'
+    ).join('') : '<div class="fp-empty">No friends yet</div>';
+  } else {
+    body.innerHTML = '<div class="fp-add-row"><input class="fp-add-inp" id="fp-add-inp" placeholder="Username…" autocomplete="off"><button class="fp-add-btn" onclick="addFriend()">Add</button></div><div id="fp-add-res"></div>';
+  }
+}
+
+async function addFriend() {
+  const username = document.getElementById('fp-add-inp')?.value?.trim();
+  if (!username) return;
+  try {
+    const users = await fetch('/api/users',{credentials:'include'}).then(r=>r.json());
+    const list  = Array.isArray(users) ? users : (users.users||[]);
+    const found = list.find(u => u.username?.toLowerCase()===username.toLowerCase());
+    if (!found) { showFabToast('User not found'); return; }
+    const d = await fetch('/api/friends/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({friendId:found.id}),credentials:'include'}).then(r=>r.json());
+    if (d.ok) { showFabToast('✓ You and '+(d.friendName||username)+' are now friends!'); loadFriendsPanel(); }
+    else showFabToast(d.error||'Failed');
+  } catch { showFabToast('Failed'); }
+}
+
+// ── Chat ──────────────────────────────────────────────────────────────────────
+async function openChat(friendId, friendName, friendAvatar) {
+  _chatFriend = {id:friendId, username:friendName, avatar:friendAvatar};
+  document.getElementById('cp-name').textContent = friendName;
+  const av = document.getElementById('cp-av');
+  av.innerHTML = friendAvatar ? '<img src="'+_esc(friendAvatar)+'" alt="">' : '<span>👤</span>';
+  av.style.cursor = 'pointer';
+  av.onclick = e => { e.stopPropagation(); goToProfile(friendId); };
+  document.getElementById('friends-panel').classList.remove('open');
+  document.getElementById('msg-panel').classList.remove('open');
+  _msgOpen = false;
+  document.getElementById('cp-panel').classList.add('open');
+  await loadChatMsgs();
+  clearInterval(_chatPoll);
+  _chatPoll = setInterval(loadChatMsgs, 4000);
+}
+function closeChat() {
+  document.getElementById('cp-panel').classList.remove('open');
+  document.getElementById('friends-panel').classList.add('open');
+  clearInterval(_chatPoll);
+}
+function closeChatAndAll() {
+  document.getElementById('cp-panel').classList.remove('open');
+  document.getElementById('friends-panel').classList.remove('open');
+  clearInterval(_chatPoll);
+}
+async function loadChatMsgs() {
+  if (!_chatFriend) return;
+  try {
+    const myId = await getMyId();
+    const d = await fetch('/api/messages?friendId='+_chatFriend.id,{credentials:'include'}).then(r=>r.json());
+    if (!d.ok) return;
+    const el = document.getElementById('cp-msgs');
+    const atBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 40;
+    // Clear and rebuild
+    el.innerHTML = '';
+    for (const m of (d.messages || [])) {
+      const me   = m.from === myId;
+      const time = new Date(m.ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const wrap = document.createElement('div');
+      wrap.className = 'cm ' + (me ? 'me' : 'them');
+      if (m.wt && m.wt.roomId) {
+        // Watch Together invite
+        const card = document.createElement('div');
+        card.style.cssText = 'background:rgba(10,10,15,.9);border:1px solid rgba(232,98,74,.4);border-radius:10px;overflow:hidden;max-width:220px;';
+        // Cover image
+        if (m.wt.cover) {
+          const coverImg = document.createElement('img');
+          let coverSrc = m.wt.cover;
+          if (coverSrc.startsWith('http')) coverSrc = '/api/proxy/image?url='+encodeURIComponent(coverSrc);
+          coverImg.src = coverSrc;
+          coverImg.style.cssText = 'width:100%;height:110px;object-fit:cover;display:block;';
+          card.appendChild(coverImg);
+        }
+        const inner = document.createElement('div');
+        inner.style.cssText = 'padding:10px 12px;';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:11px;font-weight:600;color:#e8624a;margin-bottom:3px;display:flex;align-items:center;gap:5px;';
+        title.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Watch Together';
+        const series = document.createElement('div');
+        series.style.cssText = 'font-size:13px;font-weight:600;color:#e8e4dc;margin-bottom:8px;line-height:1.3;';
+        series.textContent = m.wt.seriesTitle || 'Unknown Series';
+        inner.appendChild(title); inner.appendChild(series);
+        card.appendChild(inner);
+        const acceptBtn = document.createElement('button');
+        acceptBtn.style.cssText = 'background:#e8624a;color:#fff;border:none;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;width:100%;transition:opacity .15s;';
+        acceptBtn.onmouseover = ()=>acceptBtn.style.opacity='.85';
+        acceptBtn.onmouseout  = ()=>acceptBtn.style.opacity='1';
+        acceptBtn.textContent = '▶ Accept & Join';
+        acceptBtn.onclick = () => {
+          if (typeof acceptWatchTogether === 'function') acceptWatchTogether(m.wt.roomId);
+          else { localStorage.setItem('okami_wt_accept',m.wt.roomId); location.href='/player'; }
+        };
+        card.appendChild(acceptBtn);
+        wrap.appendChild(card);
+        const ts2 = document.createElement('div');
+        ts2.className = 'cm-t';
+        ts2.textContent = new Date(m.ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        wrap.appendChild(ts2);
+        el.appendChild(wrap);
+        continue;
+      } else if (m.series && m.series.id) {
+        // Series share card
+        const card = document.createElement('div');
+        card.className = 'series-card-msg';
+        card.onclick = function(){ window.location.href = '/series/' + encodeURIComponent(m.series.id); };
+        let cover = m.series.cover || '';
+        if (cover && cover.startsWith('http')) cover = '/api/proxy/image?url=' + encodeURIComponent(cover);
+        if (cover) {
+          const img = document.createElement('img');
+          img.src = cover;
+          img.style.cssText = 'width:100%;height:100px;object-fit:cover;display:block;background:#1a1a24';
+          card.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.style.cssText = 'height:60px;background:#1a1a24;display:flex;align-items:center;justify-content:center;font-size:28px';
+          ph.textContent = '🎬';
+          card.appendChild(ph);
+        }
+        const info = document.createElement('div');
+        info.className = 'series-card-msg-info';
+        info.textContent = m.series.title || 'Series';
+        card.appendChild(info);
+        wrap.appendChild(card);
+      } else {
+        const bub = document.createElement('div');
+        bub.className = 'cm-bub';
+        bub.textContent = m.text || '';
+        wrap.appendChild(bub);
+      }
+      const ts = document.createElement('div');
+      ts.className = 'cm-t';
+      ts.textContent = time;
+      wrap.appendChild(ts);
+      el.appendChild(wrap);
+    }
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  } catch(e) { console.warn('loadChatMsgs failed:', e); }
+}
+
+
+async function sendMsg() {
+  if (!_chatFriend) return;
+  const inp  = document.getElementById('cp-inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  try {
+    await fetch('/api/messages/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:_chatFriend.id,text}),credentials:'include'});
+    await loadChatMsgs();
+  } catch {}
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _fabToastTimer;
+function showFabToast(msg) {
+  let el = document.getElementById('fab-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fab-toast';
+    el.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:#111118;border:1px solid #2a2a3a;border-radius:8px;padding:9px 18px;font-size:13px;color:#e8e4dc;opacity:0;transition:all .2s;pointer-events:none;z-index:999;white-space:nowrap;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1'; el.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(_fabToastTimer);
+  _fabToastTimer = setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(10px)'; }, 2500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// Called by each page after it's ready (not auto-run to avoid double-init)
+async function initFabs() {
+  await getMyId();
+  if (!window._fabsInitialized) {
+    window._fabsInitialized = true;
+    startPresence();
+    startSSE();
+    // Close panels when clicking outside
+    document.addEventListener('click', e => {
+      // Use closest() to check if click is inside any FAB panel
+      if (e.target.closest('#friends-fab-wrap') || e.target.closest('#msg-fab-wrap')) return;
+      // Also ignore clicks on rate-hover popup (series page)
+      if (e.target.closest('#rate-hover') || e.target.closest('#hero-rating-wrap')) return;
+      // Close everything
+      const fpOpen  = document.getElementById('friends-panel')?.classList.contains('open');
+      const cpOpen  = document.getElementById('cp-panel')?.classList.contains('open');
+      const mpOpen  = document.getElementById('msg-panel')?.classList.contains('open');
+      if (fpOpen || cpOpen) {
+        closeFriendsPanel();
+        document.getElementById('cp-panel')?.classList.remove('open');
+        clearInterval(window._chatPoll);
+      }
+      if (mpOpen) closeMsgPanel();
+    }, true);  // capture phase so it fires before panel's own click handlers
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Server runtime files
+server/.admin_creds
+server/sessions/
+server/hls_cache/
+server/okami_hls/
+server/progress_*.json
+server/users.json
+server/library.json
+server/messages.json
+server/profiles.json
+server/friends.json
+server/covers/
+server/banners/
+server/avatars/
+server/downloads/
+server/clips/
+
+# Binaries / large media
+server/*.exe
+server/*.lnk
+
+# OS
+.DS_Store
+Thumbs.db
+Thumbs.db:encryptable

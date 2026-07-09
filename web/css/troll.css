@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:#e8e8f0;font-family:'Segoe UI',sans-serif;padding:24px}
+h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.sub{color:#6b7280;font-size:13px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#13131a;border:1px solid #2a2a3a;border-radius:10px;padding:20px}
+.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:14px}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1e1e2e}
+.user-row:last-child{border:none}
+.uname{font-weight:600;font-size:14px}
+.minfo{font-size:12px;color:#6b7280;margin-top:2px}
+.badge{display:inline-block;background:#1e3a2a;color:#4ade80;font-size:10px;padding:2px 8px;border-radius:4px;margin-left:8px}
+select{background:#0d0d14;border:1px solid #2a2a3a;color:#e8e8f0;border-radius:6px;padding:6px 10px;font-size:13px}
+button.send{background:#6366f1;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;margin-left:8px}
+button.send:hover{background:#5558e3}
+.upload{margin-top:16px}
+.upload input[type=file]{display:none}
+.upload label{display:inline-block;background:#1e1e2e;border:1px solid #2a2a3a;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:13px}
+.upload label:hover{background:#2a2a3a}
+.toast{position:fixed;bottom:24px;right:24px;background:#4ade80;color:#000;padding:10px 18px;border-radius:8px;font-weight:600;display:none}
+.empty{color:#6b7280;font-size:13px;text-align:center;padding:20px 0}

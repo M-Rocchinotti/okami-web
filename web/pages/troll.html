@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyStream — Troll</title>
+<link rel="stylesheet" href="/web/css/troll.css"></head>
+<body>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><h1>EasyStream — Troll Panel</h1><button onclick="refresh()" style="background:#1e1e2e;border:1px solid #2a2a3a;color:#e8e8f0;border-radius:6px;padding:7px 16px;cursor:pointer;font-size:13px">↻ Refresh</button></div>
+<div class="sub">See who's watching and send them clips</div>
+<div class="grid">
+  <div class="panel">
+    <h2>Online Now <span id="count" style="color:#4ade80"></span></h2>
+    <div id="online-list"><div class="empty">No one watching right now</div></div>
+  </div>
+  <div class="panel">
+    <h2>Clips Library</h2>
+    <div id="clip-list"><div class="empty">No clips yet — upload below</div></div>
+    <div class="upload">
+      <label for="clip-upload">⬆ Upload clip (max 1 min)</label>
+      <input type="file" id="clip-upload" accept="video/*" onchange="uploadClip(this)">
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/web/js/troll.js"></script>
+</body></html>

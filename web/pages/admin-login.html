@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyStream — Admin Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:#e8e8f0;font-family:'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#13131a;border:1px solid #2a2a3a;border-radius:12px;padding:40px;width:360px;max-width:90vw}
+h1{font-size:22px;font-weight:700;margin-bottom:4px;text-align:center}
+.sub{color:#6b7280;font-size:13px;text-align:center;margin-bottom:28px}
+.badge{display:inline-block;background:#7c3aed22;color:#a78bfa;font-size:11px;padding:2px 10px;border-radius:20px;border:1px solid #7c3aed44;margin:0 auto 20px;display:block;text-align:center;width:fit-content;margin:0 auto 24px}
+label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;margin-top:16px;text-transform:uppercase;letter-spacing:.05em}
+input{width:100%;background:#0d0d14;border:1px solid #2a2a3a;border-radius:6px;padding:10px 14px;color:#e8e8f0;font-size:14px;outline:none}
+input:focus{border-color:#7c3aed}
+.err{color:#f87171;font-size:13px;margin-top:12px;text-align:center;min-height:20px}
+button{width:100%;margin-top:20px;padding:11px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{background:#6d28d9}
+button:disabled{opacity:.5;cursor:default}
+</style></head>
+<body>
+<div class="box">
+  <h1>EasyStream</h1>
+  <div class="sub">Admin &amp; Troll Access</div>
+  <div class="badge">🔒 Restricted Area</div>
+  <label>Username</label>
+  <input type="text" id="u" autocomplete="username" onkeydown="if(event.key==='Enter')login()">
+  <label>Password</label>
+  <input type="password" id="p" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <div class="err" id="err"></div>
+  <button id="btn" onclick="login()">Sign In</button>
+</div>
+<script>
+const next = new URLSearchParams(location.search).get('next') || '/admin';
+async function login() {
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value;
+  const err = document.getElementById('err');
+  const btn = document.getElementById('btn');
+  if (!u || !p) { err.textContent='Enter username and password'; return; }
+  btn.disabled=true; err.textContent='';
+  try {
+    const res = await fetch('/api/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p, next})
+    });
+    const data = await res.json();
+    if (data.ok) location.href = data.next || next;
+    else err.textContent = data.error || 'Invalid credentials';
+  } catch { err.textContent='Server error'; }
+  btn.disabled=false;
+}
+document.getElementById('u').focus();
+</script>
+</body></html>

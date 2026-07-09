@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyStream Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/css/admin.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>EasyStream</h1>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="nav">
+      <a class="active" onclick="showPage('library')" id="nav-library">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Library
+      </a>
+      <a onclick="showPage('add')" id="nav-add">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add Series
+      </a>
+      <a onclick="showPage('import')" id="nav-import">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import JSON
+      </a>
+      <a onclick="showPage('export')" id="nav-export">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </a>
+      <a onclick="showPage('convert')" id="nav-convert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Convert to H.264
+      </a>
+      <a onclick="showPage('torrent')" id="nav-torrent">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Torrent
+      </a>
+      <a onclick="showPage('users')" id="nav-users">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Users
+      </a>
+      <a onclick="showPage('downloads')" id="nav-downloads">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Downloads
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- ── LIBRARY PAGE ── -->
+    <div id="page-library">
+      <div class="topbar">
+        <h2>Library <span id="lib-count" style="color:var(--muted);font-size:13px;font-weight:400;margin-left:8px">0 series</span></h2>
+        <button class="btn btn-primary" onclick="showPage('add')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Series
+        </button>
+      </div>
+      <div class="content">
+        <div id="lib-empty" style="text-align:center;padding:80px 0;color:var(--muted);display:none">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="margin-bottom:16px;opacity:.4"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          <p>No series yet. Click "Add Series" to get started.</p>
+        </div>
+        <div class="series-grid" id="series-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── ADD / EDIT PAGE ── -->
+    <div id="page-add" style="display:none">
+      <div class="topbar">
+        <h2 id="editor-page-title">Add New Series</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="showPage('library')">Cancel</button>
+          <button class="btn btn-primary" onclick="saveSeries()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save &amp; Generate JSON
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="editor">
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <div class="tab active" onclick="switchTab('info')" id="tab-info">Series Info</div>
+            <div class="tab" onclick="switchTab('episodes')" id="tab-episodes">Episodes <span id="ep-count-badge" style="background:var(--surface2);padding:1px 7px;border-radius:999px;font-size:11px;margin-left:4px">0</span></div>
+            <div class="tab" onclick="switchTab('json')" id="tab-json">JSON Preview</div>
+          </div>
+
+          <!-- ── INFO TAB ── -->
+          <div id="tab-content-info">
+            <div class="form-grid" style="margin-bottom:20px">
+              <div class="fg full">
+                <label>Cover Image</label>
+                <div class="cover-upload">
+                  <div class="cover-preview" id="cover-preview">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  </div>
+                  <div class="cover-upload-area">
+                    <div class="drop-zone" id="cover-drop" onclick="document.getElementById('cover-file').click()"
+                      ondragover="event.preventDefault();this.classList.add('drag')"
+                      ondragleave="this.classList.remove('drag')"
+                      ondrop="event.preventDefault();this.classList.remove('drag');handleCoverDrop(event.dataTransfer.files[0])">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto 8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Drop cover image here or click to browse<br>
+                      <span style="font-size:11px;color:var(--muted)">JPG, PNG, WEBP · Recommended: 300×450px</span>
+                    </div>
+                    <input type="file" id="cover-file" accept="image/*" style="display:none" onchange="handleCoverDrop(this.files[0])">
+                    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                      <input type="url" id="cover-url-input" placeholder="Or paste MAL/image URL…" style="flex:1" oninput="coverUrlChanged()">
+                      <button type="button" class="btn btn-ghost" style="flex-shrink:0;font-size:12px" onclick="generateThumbnail()" title="Generate a cover from the series title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        Generate
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fg full">
+                <label>Series Title *</label>
+                <input type="text" id="s-title" placeholder="e.g. Sousou no Frieren"
+                  oninput="onTitleInput(this.value);updateJsonPreview()">
+                <!-- MAL search results dropdown -->
+                <div id="mal-dropdown" style="display:none;position:relative;margin-top:4px">
+                  <div id="mal-searching" style="font-size:12px;color:var(--muted);padding:4px 0">Searching MAL…</div>
+                  <div id="mal-results" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;margin-top:4px"></div>
+                </div>
+              </div>
+
+              <div class="fg">
+                <label>Year</label>
+                <input type="number" id="s-year" placeholder="2024" min="1900" max="2099" oninput="updateJsonPreview()">
+              </div>
+
+              <div class="fg">
+                <label>MAL ID <span id="mal-linked-badge" style="display:none;color:var(--success);font-size:10px">✓ linked</span></label>
+                <input type="number" id="s-malid" placeholder="auto-filled from MAL search" oninput="updateJsonPreview()">
+              </div>
+
+              <div class="fg full">
+                <label>Genres <span style="color:var(--muted);font-size:10px;text-transform:none;letter-spacing:0">— press Enter to add</span></label>
+                <div class="tag-input" id="genre-tags" onclick="document.getElementById('genre-input').focus()">
+                  <input type="text" id="genre-input" placeholder="e.g. Fantasy…" onkeydown="handleGenreKey(event)">
+                </div>
+              </div>
+
+              <div class="fg full">
+                <label>Description</label>
+                <textarea id="s-desc" placeholder="Series synopsis…" oninput="updateJsonPreview()"></textarea>
+              </div>
+
+              <div class="fg">
+                <label>Studio</label>
+                <input type="text" id="s-studio" placeholder="e.g. Madhouse" oninput="updateJsonPreview()">
+              </div>
+
+              <div class="fg">
+                <label>Status</label>
+                <select id="s-status" onchange="updateJsonPreview()">
+                  <option value="finished">Finished</option>
+                  <option value="airing">Currently Airing</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+
+              <div class="fg full">
+                <label>Folder Path on Server</label>
+                <div style="display:flex;gap:8px">
+                  <input type="text" id="s-folder" placeholder="e.g. C:\Videos\Frieren" oninput="updateJsonPreview()" style="flex:1">
+                  <button type="button" class="btn btn-ghost" style="flex-shrink:0" onclick="browseFolder()">Browse</button>
+                </div>
+                <div id="folder-scan-result" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
+              </div>
+
+              <div class="fg full">
+                <label>Subtitles — English (.srt/.ass folder)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="text" id="s-subs-en" placeholder="e.g. C:\Videos\Frieren\subs\en  (leave blank if same as video folder)" oninput="updateJsonPreview()" style="flex:1">
+                  <button type="button" class="btn btn-ghost" style="flex-shrink:0" onclick="browseSubFolder('en')">Browse</button>
+                </div>
+              </div>
+
+              <div class="fg full">
+                <label>Subtitles — German (.srt/.ass folder)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="text" id="s-subs-de" placeholder="e.g. C:\Videos\Frieren\subs\de  (leave blank if same as video folder)" oninput="updateJsonPreview()" style="flex:1">
+                  <button type="button" class="btn btn-ghost" style="flex-shrink:0" onclick="browseSubFolder('de')">Browse</button>
+                </div>
+              </div>
+
+              <div class="fg full">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn btn-ghost" id="btn-extract-subs" onclick="extractSubsFromEpisodes()" disabled>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                    Extract Subs from MKV Files
+                  </button>
+                  <span id="extract-subs-hint" style="font-size:12px;color:var(--muted)">Scan folder first to enable</span>
+                </div>
+                <div id="extract-subs-status" style="display:none;margin-top:8px;font-size:12px;font-family:'Space Mono',monospace;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px"></div>
+              </div>
+            </div>
+
+            <!-- Season connection -->
+            <hr>
+            <div class="section-title" style="margin-bottom:8px">Season Connection</div>
+            <p class="hint" style="margin-bottom:10px">Link to the next season so playback continues automatically when this season ends.</p>
+            <div class="fg full" style="margin-bottom:0">
+              <label>Next Season</label>
+              <select id="s-next-series" oninput="updateJsonPreview()" style="width:100%">
+                <option value="">— None —</option>
+              </select>
+            </div>
+
+            <!-- Timestamps: AniSkip or .intro.json only -->
+            <hr>
+            <div class="section-title" style="margin-bottom:8px">Timestamps</div>
+            <p class="hint" style="margin-bottom:14px">
+              Timestamps come from <strong style="color:var(--text)">AniSkip</strong> (linked MAL ID)
+              or <strong style="color:var(--text)">.intro.json</strong> files in the video folder.
+              Click the button below after scanning episodes to fetch and bake timestamps into the series JSON.
+            </p>
+            <div id="ts-status-box" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;font-size:12px;font-family:'Space Mono',monospace;margin-bottom:10px"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" id="btn-fetch-aniskip" onclick="fetchAllAniSkip()" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg>
+                Fetch AniSkip Timestamps
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-fingerprint" onclick="runFingerprint()" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Detect Timestamps (Audio Fingerprint)
+              </button>
+              <span id="aniskip-btn-hint" style="font-size:12px;color:var(--muted)">Scan a folder first to enable</span>
+            </div>
+          </div>
+
+          <!-- ── EPISODES TAB ── -->
+          <div id="tab-content-episodes" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+              <div class="hint">Episodes are loaded from the folder path set in Series Info. Set the folder path first, then click Scan.</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary" onclick="scanEpisodeFolder()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Scan Folder for Videos
+                </button>
+              </div>
+            </div>
+
+            <div id="ep-scan-info" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--muted)"></div>
+
+            <div class="ep-list-header">
+              <div>#</div><div>Title / Filename</div><div>Duration</div><div>Intro</div><div>Outro</div><div></div>
+            </div>
+            <div id="ep-list"></div>
+
+            <div id="ep-empty" style="text-align:center;padding:40px;color:var(--muted);font-size:13px">
+              No episodes yet. Click "Scan Folder" to import from a directory, or "Add Episode" to add manually.
+            </div>
+          </div>
+
+          <!-- ── JSON TAB ── -->
+          <div id="tab-content-json" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="hint">This JSON will be saved alongside the series folder. The player reads it directly — no database needed.</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost" onclick="copyJson()">Copy</button>
+                <button class="btn btn-primary" onclick="downloadJson()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download series.json
+                </button>
+              </div>
+            </div>
+            <pre class="json-output" id="json-preview"></pre>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── IMPORT PAGE ── -->
+    <div id="page-import" style="display:none">
+      <div class="topbar"><h2>Import series.json</h2></div>
+      <div class="content">
+        <div class="import-zone" id="import-zone"
+          onclick="document.getElementById('import-file').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="event.preventDefault();this.classList.remove('drag');handleImportDrop(event.dataTransfer.files)">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <h3>Drop series.json files here</h3>
+          <p>Or click to browse. You can drop multiple files to import several series at once.</p>
+        </div>
+        <input type="file" id="import-file" accept=".json" multiple style="display:none" onchange="handleImportDrop(this.files)">
+        <div id="import-results" style="margin-top:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── EXPORT PAGE ── -->
+    <div id="page-export" style="display:none">
+      <div class="topbar"><h2>Export Library</h2></div>
+      <div class="content">
+        <div class="editor">
+          <div class="section-title">Export all series as JSON files</div>
+          <p class="hint" style="margin-bottom:20px">Download all series as individual <code>series.json</code> files, or as a single combined <code>library.json</code> that the player can load directly.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="exportAll()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download library.json
+            </button>
+            <button class="btn btn-ghost" onclick="exportIndividual()">Download individual files</button>
+          </div>
+          <hr>
+          <div class="section-title">Series in library</div>
+          <div id="export-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONVERT PAGE ── -->
+    <div id="page-convert" style="display:none">
+      <div class="topbar"><h2>Convert to H.264</h2></div>
+      <div class="content">
+        <div class="editor">
+          <div class="section-title">Why convert?</div>
+          <p class="hint" style="margin-bottom:20px">
+            Converting HEVC/MKV files to H.264/MP4 once means the server uses <strong style="color:var(--success)">stream copy</strong> — 
+            no re-encoding on playback, instant seeks, zero CPU/GPU usage during streaming.
+            Uses your GPU (NVENC/AMF) for fast conversion — a 25min episode takes ~30 seconds.
+          </p>
+
+          <div class="form-grid" style="margin-bottom:20px">
+            <div class="fg">
+              <label>Output Folder</label>
+              <input type="text" id="conv-output" placeholder="e.g. C:\Videos\converted  (leave blank = same folder)" style="width:100%">
+              <span class="hint" style="margin-top:4px">Where to save converted files. Leave blank to save next to originals.</span>
+            </div>
+            <div class="fg">
+              <label>Quality (RF)</label>
+              <select id="conv-quality" style="width:100%">
+                <option value="18">18 — Excellent (large files)</option>
+                <option value="20" selected>20 — Great (recommended)</option>
+                <option value="22">22 — Good (smaller files)</option>
+                <option value="24">24 — Acceptable (smallest)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:20px">
+            <div class="section-title" style="margin-bottom:10px">Files to convert</div>
+            <div id="conv-file-list" style="font-size:13px;color:var(--muted)">Loading series…</div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+            <button class="btn btn-primary" id="conv-start-btn" onclick="startConversion()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Start GPU Conversion
+            </button>
+            <button class="btn btn-ghost" id="conv-stop-btn" onclick="stopConversion()" style="display:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+              Stop
+            </button>
+          </div>
+
+          <!-- Progress -->
+          <div id="conv-progress" style="display:none">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span id="conv-status" style="font-size:13px"></span>
+              <span id="conv-percent" style="font-size:13px;font-family:'Space Mono',monospace;color:var(--muted)"></span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="conv-bar"></div></div>
+            <div id="conv-current" style="font-size:12px;color:var(--muted);margin-top:8px;font-family:'Space Mono',monospace"></div>
+            <div id="conv-log" style="margin-top:12px;max-height:200px;overflow-y:auto;font-size:11px;font-family:'Space Mono',monospace;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px;display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TORRENT PAGE ── -->
+    <div id="page-torrent" style="display:none">
+      <div class="topbar"><h2>Download Torrent</h2></div>
+      <div class="content">
+        <div class="editor">
+          <p class="hint" style="margin-bottom:20px">
+            Paste a magnet link to download a series. The pipeline will automatically:
+            download → extract EN/DE subtitles → convert to H.264 NVENC → fetch AniSkip timestamps → add to library.
+            Requires <strong style="color:var(--text)">aria2c.exe</strong> placed next to <code>okami_server.py</code>.
+            Download it from <a href="https://github.com/aria2/aria2/releases" target="_blank" style="color:var(--accent)">github.com/aria2/aria2/releases</a>
+            — grab the latest Windows 64-bit build, extract <code>aria2c.exe</code> and place it in the <code>server/</code> folder.
+          </p>
+
+          <div class="form-grid" style="margin-bottom:16px">
+            <div class="fg full">
+              <label>Series Title</label>
+              <div style="position:relative">
+                <input type="text" id="tor-title" placeholder="Search anime or type title…" style="width:100%" oninput="onTorTitleInput(this.value)">
+                <div id="tor-mal-badge" style="display:none;position:absolute;top:50%;right:10px;transform:translateY(-50%);background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px">MAL ✓</div>
+              </div>
+              <div id="tor-mal-dropdown" style="display:none;position:relative;margin-top:4px">
+                <div id="tor-mal-searching" style="display:none;font-size:12px;color:var(--muted);padding:8px 12px">Searching…</div>
+                <div id="tor-mal-results" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;margin-top:4px"></div>
+              </div>
+            </div>
+            <div class="fg full">
+              <label>Magnet Link</label>
+              <textarea id="tor-magnet" placeholder="magnet:?xt=urn:btih:..." rows="3" style="width:100%;font-family:'Space Mono',monospace;font-size:12px;resize:vertical"></textarea>
+            </div>
+            <div class="fg">
+              <label>MAL ID <span style="color:var(--muted);font-weight:400">(auto-filled from search)</span></label>
+              <input type="number" id="tor-malid" placeholder="e.g. 52991" style="width:100%" oninput="document.getElementById('tor-mal-badge').style.display='none'">
+            </div>
+            <div class="fg">
+              <label>Save to Folder</label>
+              <input type="text" id="tor-outdir" placeholder="Leave blank for default downloads folder" style="width:100%">
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="startTorrent()" id="tor-start-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Start Download
+          </button>
+
+          <!-- Active jobs -->
+          <div id="tor-jobs" style="margin-top:24px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── USERS PAGE ── -->
+    <div id="page-users" style="display:none">
+      <div class="topbar"><h2>Users</h2></div>
+      <div class="content">
+        <div class="editor">
+          <p class="hint" style="margin-bottom:20px">Create accounts for people who will use the player. Each user has their own watch progress.</p>
+
+          <div class="form-grid" style="margin-bottom:20px">
+            <div class="fg">
+              <label>Username</label>
+              <input type="text" id="new-username" placeholder="e.g. alice" style="width:100%">
+            </div>
+            <div class="fg">
+              <label>Password</label>
+              <input type="password" id="new-password" placeholder="Set a password" style="width:100%">
+            </div>
+            <div class="fg" style="display:flex;align-items:center;gap:8px;padding-top:20px">
+              <input type="checkbox" id="new-isadmin">
+              <label for="new-isadmin" style="cursor:pointer;font-size:13px">Admin access</label>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="createUser()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create User
+          </button>
+
+          <hr style="margin:24px 0;border-color:var(--border)">
+          <div class="section-title" style="margin-bottom:12px">Existing Users</div>
+          <div id="user-list"><div style="color:var(--muted);font-size:13px">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DOWNLOADS PAGE ── -->
+    <div id="page-downloads" style="display:none">
+      <div class="topbar" style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Active Downloads</h2>
+        <button class="btn btn-ghost" onclick="loadDownloads()" style="font-size:12px">↻ Refresh</button>
+      </div>
+      <div class="content">
+        <div class="editor">
+          <p class="hint" style="margin-bottom:16px">Shows users currently downloading episodes. Auto-refreshes every 3 seconds.</p>
+          <div id="dl-list"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No active downloads</div></div>
+        </div>
+      </div>
+    </div>
+
+<!-- ── Folder Picker Modal ── -->
+<div id="folder-picker-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;width:560px;max-width:95vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:600;font-size:15px">Choose Folder</div>
+      <button onclick="closeFolderPicker()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1">×</button>
+    </div>
+    <div style="padding:10px 20px;border-bottom:1px solid var(--border);background:var(--surface2)">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Current path</div>
+      <div id="fp-path" style="font-family:'Space Mono',monospace;font-size:13px;word-break:break-all;color:var(--text)">—</div>
+    </div>
+    <div id="fp-list" style="flex:1;overflow-y:auto;padding:8px"></div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn btn-ghost" onclick="closeFolderPicker()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmFolderPicker()">Select This Folder</button>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/web/js/admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#0a0a0f"/>
+  <text x="16" y="22" font-family="Arial,sans-serif" font-size="18" font-weight="900" text-anchor="middle" fill="#e8624a">E</text>
+  <rect x="6" y="24" width="20" height="2.5" rx="1.25" fill="#e8624a" opacity=".4"/>
+  <rect x="6" y="27" width="14" height="2.5" rx="1.25" fill="#e8624a" opacity=".25"/>
+</svg>

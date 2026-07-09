@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyStream — Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:#e8e8f0;font-family:'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#13131a;border:1px solid #2a2a3a;border-radius:12px;padding:40px;width:360px;max-width:90vw}
+h1{font-size:24px;font-weight:700;margin-bottom:6px;text-align:center}
+.sub{color:#6b7280;font-size:13px;text-align:center;margin-bottom:28px}
+label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;margin-top:16px;text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=password]{width:100%;background:#0d0d14;border:1px solid #2a2a3a;border-radius:6px;padding:10px 14px;color:#e8e8f0;font-size:14px;outline:none}
+input:focus{border-color:#6366f1}
+.check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:#9ca3af;cursor:pointer}
+.err{color:#f87171;font-size:13px;margin-top:12px;text-align:center;min-height:20px}
+button{width:100%;margin-top:20px;padding:11px;background:#6366f1;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{background:#5558e3}
+button:disabled{opacity:.5;cursor:default}
+</style></head>
+<body>
+<div class="box">
+  <h1>EasyStream</h1>
+  <div class="sub">Sign in to continue</div>
+  <label>Username</label>
+  <input type="text" id="u" autocomplete="username" onkeydown="if(event.key==='Enter')login()">
+  <label>Password</label>
+  <input type="password" id="p" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <label class="check"><input type="checkbox" id="r"> Remember me</label>
+  <div class="err" id="err"></div>
+  <button id="btn" onclick="login()">Sign In</button>
+</div>
+<script>
+async function login() {
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value;
+  const r = document.getElementById('r').checked;
+  const err = document.getElementById('err');
+  const btn = document.getElementById('btn');
+  if (!u || !p) { err.textContent='Enter username and password'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const res = await fetch('/api/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p, remember:r})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      const redir = new URLSearchParams(location.search).get('next') || '/player';
+      location.href = redir;
+    } else {
+      err.textContent = data.error || 'Login failed';
+    }
+  } catch(e) { err.textContent = 'Server error'; }
+  btn.disabled = false;
+}
+document.getElementById('u').focus();
+</script>
+</body></html>

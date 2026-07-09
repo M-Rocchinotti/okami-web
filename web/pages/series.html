@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EasyStream</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--s:#111118;--s2:#1a1a24;--b:#2a2a3a;--acc:#e8624a;--t:#e8e4dc;--m:#6a6880;--r:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t);font-family:"DM Sans",sans-serif;min-height:100vh;}
+.hero{position:relative;height:300px;overflow:hidden;background:var(--s);}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,15,.25) 0%,var(--bg) 100%);}
+.back-btn{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px;background:rgba(0,0,0,.72);border:none;color:#fff;border-radius:8px;padding:8px 15px;font-size:14px;cursor:pointer;font-family:inherit;backdrop-filter:blur(8px);display:flex;align-items:center;gap:5px;}
+.body{padding:0 22px 120px;max-width:780px;}
+.title-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px;flex-wrap:wrap;}
+.title{font-size:24px;font-weight:700;line-height:1.2;flex:1;min-width:0;}
+.stars-inline{display:flex;gap:3px;align-items:center;flex-shrink:0;padding-top:6px;}
+.star{font-size:22px;cursor:pointer;color:var(--b);transition:color .1s,transform .1s;line-height:1;}
+.star:hover,.star.lit{color:#f59e0b;}
+.star:hover{transform:scale(1.2);}
+.meta{font-size:13px;color:var(--m);margin-bottom:14px;}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;display:inline-flex;align-items:center;gap:7px;transition:opacity .15s;}
+.btn:hover{opacity:.88;}
+.btn-p{background:var(--acc);color:#fff;}
+.btn-g{background:var(--s2);color:var(--t);border:1px solid var(--b);}
+.btn-watched{background:rgba(74,171,140,.15);border-color:rgba(74,171,140,.5);color:#4aab8c;}
+.section{font-size:11px;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;}
+.ep-list{display:flex;flex-direction:column;gap:6px;}
+.ep{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--s);border-radius:var(--r);cursor:pointer;border:1px solid var(--b);transition:background .12s;}
+.ep:hover{background:var(--s2);}
+.ep-num{width:32px;height:32px;border-radius:6px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:"Space Mono",monospace;color:var(--m);flex-shrink:0;}
+.ep.watched .ep-num{background:var(--acc);color:#fff;}
+.ep-info{flex:1;min-width:0;}
+.ep-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ep-s{font-size:11px;color:var(--m);margin-top:2px;}
+.ep-play{color:var(--acc);font-size:18px;flex-shrink:0;}
+.review-card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:13px 16px;margin-bottom:8px;}
+.rv-head{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.rv-user{font-size:14px;font-weight:600;}
+.rv-stars{font-size:13px;color:#f59e0b;}
+.rv-text{font-size:13px;color:var(--m);line-height:1.55;}
+.review-form{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:16px;}
+.review-inp{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:11px 14px;color:var(--t);font-family:"DM Sans",sans-serif;font-size:14px;resize:vertical;min-height:72px;outline:none;transition:border-color .15s;margin-bottom:10px;}
+.review-inp:focus{border-color:var(--acc);}
+.submit-btn{padding:9px 22px;background:var(--acc);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+/* Share modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:360px;overflow:hidden;}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--m);font-size:20px;cursor:pointer;}
+.modal-search{padding:12px 16px;border-bottom:1px solid var(--b);}
+.modal-search input{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:7px;padding:9px 13px;color:var(--t);font-family:inherit;font-size:14px;outline:none;}
+.modal-search input:focus{border-color:var(--acc);}
+.modal-list{max-height:280px;overflow-y:auto;}
+.modal-friend{display:flex;align-items:center;gap:11px;padding:11px 16px;cursor:pointer;transition:background .12s;}
+.modal-friend:hover{background:var(--s2);}
+.modal-friend-av{width:36px;height:36px;border-radius:50%;background:var(--s2);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.modal-friend-av img{width:100%;height:100%;object-fit:cover;}
+.modal-friend-name{font-size:14px;font-weight:500;}
+.modal-friend-sent{font-size:11px;color:var(--m);}
+.modal-empty{padding:20px;text-align:center;color:var(--m);font-size:13px;}
+/* Series card in chat */
+.series-card-msg{background:var(--s2);border:1px solid var(--b);border-radius:8px;overflow:hidden;cursor:pointer;max-width:200px;margin-top:4px;}
+.series-card-msg img{width:100%;height:100px;object-fit:cover;display:block;}
+.series-card-msg-info{padding:7px 9px;font-size:12px;font-weight:600;line-height:1.3;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--s);border:1px solid var(--b);border-radius:8px;padding:9px 18px;font-size:13px;opacity:0;transition:all .2s;pointer-events:none;z-index:599;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* Hero rating overlay — bottom left */
+.hero-rating-wrap{position:absolute;bottom:16px;left:16px;display:none;}
+.hero-rating{
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border-radius:20px;
+  padding:6px 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  cursor:pointer;border:1px solid transparent;transition:border-color .25s;}
+.hero-rating.rated{border-color:rgba(232,98,74,.45);}
+.hero-stars{display:flex;gap:2px;font-size:15px;line-height:1;}
+.hero-stars .s-lit{color:#f59e0b;}
+.hero-stars .s-half{color:#f59e0b;opacity:.6;}
+.hero-stars .s-empty{color:rgba(255,255,255,.3);}
+.hero-rating-count{font-size:12px;color:rgba(255,255,255,.7);}
+/* Rate popup — JS controlled, floats below, above everything */
+.rate-hover{
+  display:none;position:fixed;
+  background:rgba(10,10,15,.97);border:1px solid var(--b);border-radius:12px;
+  padding:10px 14px;gap:4px;align-items:center;white-space:nowrap;
+  box-shadow:0 6px 24px rgba(0,0,0,.7);z-index:9999;}
+.rate-hover.open{display:flex;}
+.rate-hover span{font-size:24px;cursor:pointer;color:rgba(255,255,255,.25);
+  transition:color .1s,transform .1s;line-height:1;padding:3px;}
+.rate-hover span:hover,.rate-hover span.hover-lit{color:#f59e0b;transform:scale(1.2);}
+.rate-hover-label{font-size:11px;color:rgba(255,255,255,.45);margin-left:6px;min-width:48px;}
+/* Series info tags */
+.info-tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+.info-tag{display:inline-flex;align-items:center;gap:5px;background:var(--s2);
+  border:1px solid var(--b);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--m);}
+.info-tag strong{color:var(--t);font-weight:500;}
+.info-desc{font-size:13px;color:var(--m);line-height:1.6;margin:0 0 20px;
+  max-height:80px;overflow:hidden;position:relative;cursor:pointer;}
+.info-desc.expanded{max-height:none;}
+.info-desc::after{content:'';position:absolute;bottom:0;left:0;right:0;
+  height:32px;background:linear-gradient(transparent,var(--bg));pointer-events:none;}
+.info-desc.expanded::after{display:none;}
+/* Friend avatars on episodes */
+.ep-friends{display:flex;align-items:center;margin-left:auto;flex-shrink:0;padding-right:6px;}
+.ep-friend-wrap{position:relative;margin-left:-8px;flex-shrink:0;}
+.ep-friend-wrap:first-child{margin-left:0;}
+.ep-friend-av{width:30px;height:30px;border-radius:50%;background:var(--s2);
+  border:2px solid var(--bg);overflow:hidden;display:flex;align-items:center;
+  justify-content:center;font-size:13px;cursor:pointer;transition:transform .15s,z-index 0s;
+  position:relative;z-index:1;}
+.ep-friend-av:hover{transform:scale(1.15);z-index:10;}
+.ep-friend-av img{width:100%;height:100%;object-fit:cover;}
+/* Tooltip on hover */
+.ep-friend-wrap:hover .ep-friend-tip{display:block;}
+.ep-friend-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;
+  transform:translateX(-50%);background:rgba(10,10,15,.95);border:1px solid var(--b);
+  border-radius:7px;padding:5px 10px;white-space:nowrap;font-size:12px;color:var(--t);
+  pointer-events:none;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.5);}
+.ep-friend-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:rgba(10,10,15,.95);}
+/* Rating badge next to title */
+.rating-badge{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--b);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--t);margin-left:auto;flex-shrink:0;white-space:nowrap;}
+.rating-badge .star-filled{color:#f59e0b;}
+.rating-badge .count{color:var(--m);font-size:11px;}
+
+@media (max-width: 768px) {
+  .sp-hero { height: 200px; }
+  .sp-hero img { height: 200px; }
+  .page-topbar { padding: 10px 12px; }
+  .sp-actions { flex-wrap: wrap; gap: 8px; padding: 0 12px; }
+  .btn { font-size: 13px; padding: 9px 14px; }
+  .sp-section { padding: 16px 12px 0; }
+  .sp-ep { padding: 10px 12px; }
+  .sp-ep-num { font-size: 11px; }
+  .sp-ep-t { font-size: 13px; }
+  .review-card { padding: 12px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <div class="hero-grad"></div>
+  <button class="back-btn" onclick="history.back()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </button>
+  <!-- Community rating overlay - bottom left -->
+  <div class="hero-rating-wrap" id="hero-rating-wrap">
+    <div class="hero-rating" id="hero-rating">
+      <div class="hero-rating-count" id="hero-rating-count"></div>
+      <div class="hero-stars" id="hero-stars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="title-row">
+    <div class="title" id="s-title">Loading…</div>
+  </div>
+  <div class="meta" id="s-meta"></div>
+  <div class="info-tags" id="info-tags"></div>
+  <div class="info-desc" id="info-desc" onclick="this.classList.toggle('expanded')" style="display:none"></div>
+
+  <div class="actions">
+    <button class="btn btn-p" onclick="playSeries()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span id="play-lbl">Play</span>
+    </button>
+    <button class="btn btn-g" id="mark-watched-btn" onclick="toggleMarkWatched()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="mark-watched-icon"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="mark-watched-lbl">Mark Watched</span>
+    </button>
+    <button class="btn btn-g" id="cancel-btn" onclick="toggleCancelled()" style="display:none">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span id="cancel-btn-label">Cancelled</span>
+    </button>
+    <button class="btn btn-g" id="wt-btn" onclick="openWatchTogetherModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Watch Together
+    </button>
+    <button class="btn btn-g" onclick="openShareModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Share
+    </button>
+  </div>
+
+  <div class="section">Episodes</div>
+  <div class="ep-list" id="ep-list"></div>
+
+  <div class="section">
+    Reviews
+    <span id="avg-rating" style="font-size:12px;font-family:monospace;text-transform:none;letter-spacing:0;"></span>
+  </div>
+  <div id="reviews-list"></div>
+
+
+</div>
+
+<!-- Watch Together modal -->
+<div class="modal-bg" id="wt-modal" onclick="if(event.target===this)closeWatchTogetherModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Watch Together</span>
+      <button class="modal-close" onclick="closeWatchTogetherModal()">✕</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="wt-search" placeholder="Search friends…" oninput="filterWtFriends(this.value)" autocomplete="off">
+    </div>
+    <div class="modal-list" id="wt-friend-list"><div class="modal-empty">Loading…</div></div>
+    <div style="padding:12px 16px;border-top:1px solid var(--b);">
+      <button class="submit-btn" id="wt-invite-btn" onclick="startWatchTogether()" style="width:100%;opacity:.5;pointer-events:none">
+        Invite Selected Friends
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share modal -->
+<div class="modal-bg" id="share-modal" onclick="if(event.target===this)closeShareModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Share with a Friend</span>
+      <button class="modal-close" onclick="closeShareModal()">✕</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="share-search" placeholder="Search friends…" oninput="filterShareFriends(this.value)" autocomplete="off">
+    </div>
+    <div class="modal-list" id="share-friend-list"><div class="modal-empty">Loading friends…</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<!-- ── FRIENDS + MESSAGES FABs (shared across pages) ── -->
+<style>
+/* FAB shared */
+#msg-fab-wrap{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:88px;z-index:500;}
+#friends-fab-wrap{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:24px;z-index:500;}
+.fab-btn{width:48px;height:48px;border-radius:50%;background:#111118;border:1px solid #2a2a3a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:background .15s;position:relative;}
+.fab-btn:hover{background:#1a1a24;}
+.fab-btn svg{width:22px;height:22px;color:#e8e4dc;position:absolute;transition:opacity .2s;}
+.fab-btn .icon-normal{opacity:1;}
+.fab-btn .icon-alert{opacity:0;}
+.fab-btn.has-unread .icon-normal{opacity:0;}
+.fab-btn.has-unread .icon-alert{opacity:1;}
+@keyframes fab-pulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 0 0 rgba(232,98,74,.6);}50%{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 0 8px rgba(232,98,74,0);}}
+.fab-btn.has-unread{animation:fab-pulse 1.8s ease-in-out infinite;border-color:#e8624a;}
+.fab-friends-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;background:#e8624a;border-radius:9px;font-size:10px;font-family:monospace;color:#fff;display:none;align-items:center;justify-content:center;padding:0 4px;border:2px solid #0a0a0f;}
+.fab-friends-badge.vis{display:flex;}
+/* Panels */
+.fab-panel{width:300px;max-height:460px;background:#111118;border:1px solid #2a2a3a;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:none;flex-direction:column;overflow:hidden;margin-bottom:8px;}
+.fab-panel.open{display:flex;}
+.fp-header{padding:13px 16px;border-bottom:1px solid #2a2a3a;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.fp-header-title{font-size:14px;font-weight:600;color:#e8e4dc;}
+.fp-close{background:none;border:none;color:#6a6880;font-size:18px;cursor:pointer;line-height:1;}
+.fp-tabs{display:flex;border-bottom:1px solid #2a2a3a;flex-shrink:0;}
+.fp-tab{flex:1;padding:8px;font-size:12px;font-family:inherit;background:none;border:none;color:#6a6880;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s;}
+.fp-tab.active{color:#e8624a;border-bottom-color:#e8624a;}
+.fp-body{flex:1;overflow-y:auto;}
+.fp-row{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;}
+.fp-row:hover{background:rgba(255,255,255,.05);}
+.fp-av{width:36px;height:36px;border-radius:50%;background:#1a1a24;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;overflow:hidden;}
+.fp-av img{width:100%;height:100%;object-fit:cover;}
+.fp-info{flex:1;min-width:0;}
+.fp-name{font-size:13px;font-weight:500;color:#e8e4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fp-sub{font-size:11px;color:#6a6880;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fp-online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;}
+.fp-badge{background:#e8624a;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;flex-shrink:0;}
+.fp-add-row{padding:10px 14px;border-bottom:1px solid #2a2a3a;display:flex;gap:6px;}
+.fp-add-inp{flex:1;background:#1a1a24;border:1px solid #2a2a3a;border-radius:6px;padding:7px 10px;color:#e8e4dc;font-family:inherit;font-size:12px;outline:none;}
+.fp-add-inp:focus{border-color:#e8624a;}
+.fp-add-btn{background:#e8624a;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer;font-weight:600;}
+.fp-empty{padding:20px;text-align:center;color:#6a6880;font-size:13px;}
+/* Chat panel */
+.cp-panel{width:300px;max-height:460px;background:#111118;border:1px solid #2a2a3a;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:none;flex-direction:column;overflow:hidden;margin-bottom:8px;}
+.cp-panel.open{display:flex;}
+.cp-header{padding:11px 14px;border-bottom:1px solid #2a2a3a;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.cp-back{background:none;border:none;color:#6a6880;font-size:20px;cursor:pointer;line-height:1;padding:0 2px;}
+.cp-av-sm{width:28px;height:28px;border-radius:50%;background:#1a1a24;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.cp-av-sm img{width:100%;height:100%;object-fit:cover;}
+.cp-name{font-size:13px;font-weight:600;flex:1;color:#e8e4dc;}
+.cp-close{background:none;border:none;color:#6a6880;font-size:18px;cursor:pointer;}
+.cp-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-height:0;}
+.cm{display:flex;flex-direction:column;max-width:82%;}
+.cm.me{align-self:flex-end;align-items:flex-end;}
+.cm.them{align-self:flex-start;}
+.cm-bub{padding:7px 12px;border-radius:12px;font-size:13px;line-height:1.4;}
+.cm.me .cm-bub{background:#e8624a;color:#fff;border-bottom-right-radius:3px;}
+.cm.them .cm-bub{background:#1a1a24;color:#e8e4dc;border-bottom-left-radius:3px;}
+.cm-t{font-size:10px;color:#6a6880;margin-top:2px;}
+.cp-input-row{padding:9px 11px;border-top:1px solid #2a2a3a;display:flex;gap:7px;flex-shrink:0;}
+.cp-inp{flex:1;background:#1a1a24;border:1px solid #2a2a3a;border-radius:16px;padding:8px 13px;color:#e8e4dc;font-family:inherit;font-size:13px;outline:none;resize:none;}
+.cp-inp:focus{border-color:#e8624a;}
+.cp-send{width:34px;height:34px;border-radius:50%;background:#e8624a;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* Msg panel */
+.mp-thread{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,255,255,.04);}
+.mp-thread:hover{background:rgba(255,255,255,.05);}
+.mp-from{font-size:13px;color:#e8e4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mp-thread.unread .mp-from{font-weight:700;}
+.mp-preview{font-size:11px;color:#6a6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.mp-ubadge{background:#e8624a;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;flex-shrink:0;}
+</style>
+
+<!-- Messages FAB -->
+<div id="msg-fab-wrap" style="display:flex;flex-direction:column;align-items:flex-end;">
+  <div class="fab-panel" id="msg-panel">
+    <div class="fp-header">
+      <span class="fp-header-title">Messages</span>
+      <button class="fp-close" onclick="closeMsgPanel()">✕</button>
+    </div>
+    <div class="fp-body" id="mp-list"><div class="fp-empty">No messages yet</div></div>
+  </div>
+  <button class="fab-btn" id="msg-fab-btn" onclick="toggleMsgPanel()" title="Messages">
+    <!-- Normal icon -->
+    <svg class="icon-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <!-- Alert icon (orange, shown when unread) -->
+    <svg class="icon-alert" viewBox="0 0 24 24" fill="none" stroke="#e8624a" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="10" r="2" fill="#e8624a" stroke="none"/><circle cx="7.5" cy="10" r="1.5" fill="#e8624a" stroke="none"/><circle cx="16.5" cy="10" r="1.5" fill="#e8624a" stroke="none"/></svg>
+  </button>
+</div>
+
+<!-- Friends FAB -->
+<div id="friends-fab-wrap" style="display:flex;flex-direction:column;align-items:flex-end;">
+  <div class="fab-panel" id="friends-panel">
+    <div class="fp-header">
+      <span class="fp-header-title">Friends</span>
+      <button class="fp-close" onclick="closeFriendsPanel()">✕</button>
+    </div>
+    <div class="fp-tabs">
+      <button class="fp-tab active" id="fp-tab-online" onclick="switchTab('online')">Online</button>
+      <button class="fp-tab" id="fp-tab-all" onclick="switchTab('all')">All</button>
+      <button class="fp-tab" id="fp-tab-add" onclick="switchTab('add')">Add</button>
+    </div>
+    <div class="fp-body" id="fp-body"></div>
+  </div>
+  <div class="cp-panel" id="cp-panel">
+    <div class="cp-header">
+      <button class="cp-back" onclick="closeChat()">‹</button>
+      <div class="cp-av-sm" id="cp-av"><span>👤</span></div>
+      <span class="cp-name" id="cp-name"></span>
+      <button class="cp-close" onclick="closeChatAndAll()">✕</button>
+    </div>
+    <div class="cp-msgs" id="cp-msgs"></div>
+    <div class="cp-input-row">
+      <textarea class="cp-inp" id="cp-inp" placeholder="Message…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button class="cp-send" onclick="sendMsg()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
+  <button class="fab-btn" onclick="toggleFriendsPanel()" title="Friends" style="position:relative;">
+    <svg class="icon-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="fab-friends-badge" id="fab-fr-badge"></span>
+  </button>
+</div>
+
+    <!-- Rate popup shown below on hover -->
+    <div class="rate-hover" id="rate-hover">
+      <span data-v="1" onmouseenter="hoverStar(1)" onmouseleave="hoverStar(0)" onclick="setRating(1)">★</span>
+      <span data-v="2" onmouseenter="hoverStar(2)" onmouseleave="hoverStar(0)" onclick="setRating(2)">★</span>
+      <span data-v="3" onmouseenter="hoverStar(3)" onmouseleave="hoverStar(0)" onclick="setRating(3)">★</span>
+      <span data-v="4" onmouseenter="hoverStar(4)" onmouseleave="hoverStar(0)" onclick="setRating(4)">★</span>
+      <span data-v="5" onmouseenter="hoverStar(5)" onmouseleave="hoverStar(0)" onclick="setRating(5)">★</span>
+      <span class="rate-hover-label" id="rate-hover-label">Rate</span>
+    </div>
+
+<script>
+const seriesId = decodeURIComponent(location.pathname.replace(/^\/series\//, ''));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ratings  = JSON.parse(localStorage.getItem('okami_ratings') || '{}');
+const progress = JSON.parse(localStorage.getItem('okami_player_progress') || '{}');
+let _series    = null;
+let _myRating  = ratings[seriesId] || 0;
+let _allFriends= [];
+let _sentTo    = {};  // friendId -> bool, for "Sent!" state
+
+let _friendProgress = []; // friends' last episode on this series
+
+async function init() {
+  if (!seriesId) return;
+  try {
+    const [sr, rv, fp] = await Promise.all([
+      fetch('/api/series?id='+encodeURIComponent(seriesId), {credentials:'include'}).then(r=>r.json()),
+      fetch('/api/reviews?seriesId='+encodeURIComponent(seriesId), {credentials:'include'}).then(r=>r.json()),
+      fetch('/api/friends/progress?seriesId='+encodeURIComponent(seriesId), {credentials:'include'}).then(r=>r.json()).catch(()=>({friends:[]})),
+    ]);
+    _series = sr;
+    _friendProgress = fp.friends || [];
+    document.title = 'Okami — '+sr.title;
+    if (sr.cover) {
+      const img = document.createElement('img');
+      img.src = sr.cover.startsWith('http') ? '/api/proxy/image?url='+encodeURIComponent(sr.cover) : sr.cover;
+      document.getElementById('hero').prepend(img);
+    }
+    document.getElementById('s-title').textContent = sr.title;
+    // Show rating box immediately so user can hover to rate
+    const _hrw = document.getElementById('hero-rating-wrap');
+    if (_hrw) _hrw.style.display = 'block';
+    const _hr = document.getElementById('hero-rating');
+    if (_hr && _myRating > 0) _hr.classList.add('rated');
+    document.getElementById('s-meta').textContent =
+      [sr.year, (sr.episodes?.length||0) + ' episodes'].filter(Boolean).join(' · ');
+
+    // Info tags: genres, studio, status
+    const tagsEl = document.getElementById('info-tags');
+    if (tagsEl) {
+      const tags = [];
+      if (sr.genres?.length) sr.genres.slice(0,5).forEach(g => tags.push('<span class="info-tag">'+esc(g)+'</span>'));
+      if (sr.studio)  tags.push('<span class="info-tag"><strong>Studio</strong> '+esc(sr.studio)+'</span>');
+      if (sr.status)  tags.push('<span class="info-tag"><strong>Status</strong> '+esc(sr.status)+'</span>');
+      tagsEl.innerHTML = tags.join('');
+    }
+
+    // Description — collapsible on click
+    const descEl = document.getElementById('info-desc');
+    if (descEl && sr.description) {
+      descEl.textContent = sr.description;
+      descEl.style.display = 'block';
+    }
+    const prog = progress[seriesId]||{};
+    const hasP = Object.values(prog).some(p=>p?.completed||p?.position>0);
+    document.getElementById('play-lbl').textContent = hasP ? 'Continue' : 'Play';
+    updateMarkWatchedBtn(sr.manualComplete || false);
+    renderStars(_myRating);
+    renderReviews(rv);
+    renderEpisodes(sr.episodes||[], prog, _friendProgress);
+  } catch(e) { document.getElementById('s-title').textContent='Failed to load'; console.error(e); }
+}
+
+function renderStars(r) {
+  // Update hover popup stars to show current user rating
+  document.querySelectorAll('#rate-hover span[data-v]').forEach(el => {
+    el.classList.toggle('hover-lit', parseInt(el.dataset.v) <= r);
+  });
+  // Orange border on rating box if user has rated
+  const box = document.getElementById('hero-rating');
+  if (box) box.classList.toggle('rated', r > 0);
+  // Also update hover popup star highlights
+  document.querySelectorAll('#rate-hover span[data-v]').forEach(el => {
+    el.classList.toggle('hover-lit', parseInt(el.dataset.v) <= r);
+  });
+}
+
+const RATING_LABELS = ['','Poor','Fair','Good','Great','Amazing'];
+function hoverStar(v) {
+  document.querySelectorAll('#rate-hover span[data-v]').forEach(el => {
+    el.classList.toggle('hover-lit', v > 0 && parseInt(el.dataset.v) <= v);
+  });
+  const lbl = document.getElementById('rate-hover-label');
+  if (lbl) lbl.textContent = v > 0 ? RATING_LABELS[v] : (_myRating ? RATING_LABELS[_myRating] : 'Rate');
+}
+
+// JS-controlled popup — delay on hide so crossing the gap doesn't close it
+let _rateHideTimer = null;
+function showRatePopup() {
+  clearTimeout(_rateHideTimer);
+  const popup = document.getElementById('rate-hover');
+  const wrap  = document.getElementById('hero-rating-wrap');
+  if (!popup || !wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  popup.style.left = rect.left + 'px';
+  popup.style.top  = (rect.bottom + 6) + 'px';
+  popup.classList.add('open');
+  // Show current user rating
+  hoverStar(_myRating || 0);
+}
+function hideRatePopup() {
+  _rateHideTimer = setTimeout(() => {
+    document.getElementById('rate-hover')?.classList.remove('open');
+  }, 180);
+}
+function keepRatePopup() {
+  clearTimeout(_rateHideTimer);
+}
+
+function initRatingHover() {
+  const wrap  = document.getElementById('hero-rating-wrap');
+  const popup = document.getElementById('rate-hover');
+  if (!wrap || !popup) return;
+  wrap.addEventListener('mouseenter',  showRatePopup);
+  wrap.addEventListener('mouseleave',  hideRatePopup);
+  popup.addEventListener('mouseenter', keepRatePopup);
+  popup.addEventListener('mouseleave', hideRatePopup);
+}
+async function setRating(v) {
+  _myRating = v;
+  ratings[seriesId] = v;
+  localStorage.setItem('okami_ratings', JSON.stringify(ratings));
+  renderStars(v);
+  // Auto-save immediately — no button needed
+  try {
+    const r = await fetch('/api/reviews/save', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({seriesId, rating: v, text: ''}),
+      credentials: 'include'
+    });
+    const d = await r.json();
+    if (d.ok) {
+      // Reload community rating
+      const rv = await fetch('/api/reviews?seriesId='+encodeURIComponent(seriesId), {credentials:'include'}).then(r=>r.json());
+      renderReviews(rv);
+      toast('★ Rating saved');
+    }
+  } catch { /* silent fail — rating saved locally */ }
+}
+
+function renderEpisodes(eps, prog, friendProg) {
+  const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+
+  // Build map: episode number → friends whose last-watched ep is this one
+  const epFriends = {};
+  (friendProg || []).forEach(f => {
+    const epNum = String(f.episode);
+    if (!epFriends[epNum]) epFriends[epNum] = [];
+    epFriends[epNum].push(f);
+  });
+
+  // Use DOM to avoid quote-nesting issues with onclick
+  const list = document.getElementById('ep-list');
+  list.innerHTML = '';
+
+  eps.forEach((ep, i) => {
+    const p       = prog[ep.number] || {};
+    const sub     = p.completed ? '✓ Watched' : p.position > 0 ? 'Resume ' + fmt(p.position) : '';
+    const friends = epFriends[String(ep.number)] || [];
+
+    const row = document.createElement('div');
+    row.className = 'ep' + (p.completed ? ' watched' : '');
+    row.onclick   = () => playEp(i);
+
+    // Episode number badge
+    const numBadge = document.createElement('div');
+    numBadge.className = 'ep-num';
+    numBadge.textContent = p.completed ? '✓' : ep.number;
+    row.appendChild(numBadge);
+
+    // Episode info
+    const info = document.createElement('div');
+    info.className = 'ep-info';
+    info.innerHTML = '<div class="ep-t">' + esc(ep.title || 'Episode ' + ep.number) + '</div>'
+      + (sub ? '<div class="ep-s">' + sub + '</div>' : '');
+    row.appendChild(info);
+
+    // Friend avatars
+    if (friends.length) {
+      const avGroup = document.createElement('div');
+      avGroup.className = 'ep-friends';
+
+      friends.slice(0, 5).forEach(f => {
+        const wrap = document.createElement('div');
+        wrap.className = 'ep-friend-wrap';
+
+        const av = document.createElement('div');
+        av.className = 'ep-friend-av';
+        av.onclick   = e => { e.stopPropagation(); location.href = '/profile?userId=' + encodeURIComponent(f.id); };
+        if (f.avatar) {
+          const img = document.createElement('img');
+          img.src = f.avatar.startsWith('http') ? '/api/proxy/image?url=' + encodeURIComponent(f.avatar) : f.avatar;
+          img.alt = f.username;
+          av.appendChild(img);
+        } else {
+          av.textContent = (f.username || '?')[0].toUpperCase();
+        }
+        wrap.appendChild(av);
+
+        // Tooltip
+        const tip = document.createElement('div');
+        tip.className = 'ep-friend-tip';
+        tip.textContent = f.username + (f.completed ? ' · watched' : ' · here');
+        wrap.appendChild(tip);
+
+        avGroup.appendChild(wrap);
+      });
+      row.appendChild(avGroup);
+    }
+
+    // Play arrow
+    const play = document.createElement('span');
+    play.className = 'ep-play';
+    play.textContent = '▶';
+    row.appendChild(play);
+
+    list.appendChild(row);
+  });
+}
+
+function renderStarsHtml(avg) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    if (avg >= i - 0.1) html += '<span class="s-lit">★</span>';
+    else if (avg >= i - 0.6) html += '<span class="s-half">★</span>';
+    else html += '<span class="s-empty">★</span>';
+  }
+  return html;
+}
+
+function renderReviews(data) {
+  const avg   = data.avgRating || 0;
+  const count = data.count || data.reviews?.length || 0;
+  document.getElementById('avg-rating').textContent = avg
+    ? '★ ' + avg + ' · (' + count + ')'
+    : 'No ratings yet';
+  // Hero overlay — always show so user can hover to rate
+  const heroRating = document.getElementById('hero-rating');
+  const heroStars  = document.getElementById('hero-stars');
+  const heroCount  = document.getElementById('hero-rating-count');
+  if (!heroRating) return;
+  heroRating.style.display = 'flex';
+  // Show the wrapper too
+  const wrap = document.getElementById('hero-rating-wrap');
+  if (wrap) wrap.style.display = 'block';
+  // Orange border if current user has rated
+  heroRating.classList.toggle('rated', _myRating > 0);
+  if (avg) {
+    heroStars.innerHTML = renderStarsHtml(avg);
+    heroCount.textContent = '(' + count + ')';
+  } else {
+    heroStars.innerHTML = '<span class="s-empty">★★★★★</span>';
+    heroCount.textContent = '';
+  }
+  document.getElementById('reviews-list').innerHTML=(data.reviews||[]).map(r=>
+    '<div class="review-card"><div class="rv-head"><span class="rv-user">'+r.username+'</span><span class="rv-stars">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</span></div>'+(r.text?'<div class="rv-text">'+r.text+'</div>':'')+'</div>'
+  ).join('')||'<div style="font-size:13px;color:var(--m);padding:8px 0">No reviews yet.</div>';
+}
+
+
+
+function playSeries() { localStorage.setItem('okami_open_series',seriesId); location.href='/player'; }
+function playEp(idx) { localStorage.setItem('okami_open_series',seriesId); localStorage.setItem('okami_open_ep',String(idx)); location.href='/player'; }
+
+let _manualComplete = false;
+function updateMarkWatchedBtn(watched) {
+  _manualComplete = watched;
+  const btn = document.getElementById('mark-watched-btn');
+  const lbl = document.getElementById('mark-watched-lbl');
+  if (!btn || !lbl) return;
+  btn.className = watched ? 'btn btn-watched' : 'btn btn-g';
+  lbl.textContent = watched ? '✓ Watched' : 'Mark Watched';
+}
+async function toggleMarkWatched() {
+  const newVal = !_manualComplete;
+  updateMarkWatchedBtn(newVal);
+  try {
+    await fetch('/api/series/mark-watched', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({seriesId, watched: newVal}), credentials: 'include'
+    });
+    toast(newVal ? '✓ Marked as watched' : 'Removed from watched');
+  } catch { updateMarkWatchedBtn(!newVal); toast('Failed'); }
+}
+
+// ── Share modal ───────────────────────────────────────────────────────────────
+async function openShareModal() {
+  document.getElementById('share-modal').classList.add('open');
+  document.getElementById('share-search').value='';
+  document.getElementById('share-friend-list').innerHTML='<div class="modal-empty">Loading…</div>';
+  try {
+    const fr=await fetch('/api/friends',{credentials:'include'}).then(r=>r.json());
+    _allFriends=fr.friends||[];
+    renderShareFriends(_allFriends);
+  } catch { document.getElementById('share-friend-list').innerHTML='<div class="modal-empty">Failed to load friends</div>'; }
+}
+function closeShareModal() { document.getElementById('share-modal').classList.remove('open'); }
+
+function filterShareFriends(q) {
+  const filtered=q ? _allFriends.filter(f=>f.username.toLowerCase().includes(q.toLowerCase())) : _allFriends;
+  renderShareFriends(filtered);
+}
+
+function renderShareFriends(friends) {
+  const list=document.getElementById('share-friend-list');
+  if(!friends.length){list.innerHTML='<div class="modal-empty">No friends found</div>';return;}
+  list.innerHTML=friends.map(f=>{
+    const sent=_sentTo[f.id];
+    const sid2=f.id, sun2=f.username;
+    return '<div class="modal-friend" data-fid="'+_esc(f.id)+'" data-fname="'+_esc(f.username)+'" onclick="shareToFriend(this.dataset.fid,this.dataset.fname)">' +
+      '<div class="modal-friend-av">'+(f.avatar?'<img src="'+f.avatar+'" alt="">':'👤')+'</div>' +
+      '<div style="flex:1"><div class="modal-friend-name">'+f.username+'</div>'+(sent?'<div class="modal-friend-sent">✓ Sent!</div>':'')+'</div>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+(sent?'#4aab8c':'#6a6880')+'" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' +
+      '</div>';
+  }).join('');
+}
+
+async function shareToFriend(friendId, friendName) {
+  if(!_series) { toast('Series not loaded yet'); return; }
+  // Build absolute cover URL so it works across origins
+  let cover = _series.cover || '';
+  if (cover && !cover.startsWith('http') && cover.startsWith('/')) {
+    cover = location.origin + cover;
+  }
+  try {
+    const payload = {
+      to: friendId,
+      text: 'Check out this series!',
+      series: { id: seriesId, title: _series.title || 'Unknown Series', cover: cover }
+    };
+    const r = await fetch('/api/messages/send', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+      credentials: 'include'
+    });
+    const d = await r.json();
+    if (d.ok) { _sentTo[friendId]=true; toast('✓ Sent to '+friendName); renderShareFriends(_allFriends); }
+    else toast('Failed: '+(d.error||'unknown error'));
+  } catch(e) { toast('Failed: '+e.message); }
+}
+
+let _tt;
+function toast(msg) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+
+// ── Cancelled / Not Interested ───────────────────────────────────────────────
+let _seriesStatus = ''; // current user's status for this series
+
+async function loadSeriesStatus() {
+  const serverMode = !!document.querySelector('meta[name="okami-server"]');
+  if (!serverMode) return;
+  try {
+    const prog = await fetch('/api/progress', {credentials:'include'}).then(r=>r.json());
+    const seriesProg = prog[seriesId];
+    _seriesStatus = seriesProg?.__status__ || '';
+    updateCancelBtn();
+    // Show cancel button if user has any episode progress OR is already cancelled
+    const hasProg = seriesProg && Object.keys(seriesProg).some(
+      k => k !== '__status__' && k !== '__manual_complete__' &&
+           typeof seriesProg[k] === 'object' && (seriesProg[k].position > 0 || seriesProg[k].completed)
+    );
+    if (hasProg || _seriesStatus === 'cancelled') {
+      document.getElementById('cancel-btn').style.display = '';
+    }
+  } catch(e) { console.error('loadSeriesStatus:', e); }
+}
+
+function updateCancelBtn() {
+  const btn   = document.getElementById('cancel-btn');
+  const label = document.getElementById('cancel-btn-label');
+  if (!btn) return;
+  const isCancelled = _seriesStatus === 'cancelled';
+  btn.style.background   = isCancelled ? 'rgba(239,68,68,.2)' : '';
+  btn.style.borderColor  = isCancelled ? 'rgba(239,68,68,.5)' : '';
+  btn.style.color        = isCancelled ? '#ef4444' : '';
+  label.textContent      = isCancelled ? '✕ Cancelled' : 'Cancel';
+}
+
+async function toggleCancelled() {
+  const newStatus = _seriesStatus === 'cancelled' ? '' : 'cancelled';
+  _seriesStatus = newStatus;
+  updateCancelBtn();
+  await fetch('/api/series/set-status', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({seriesId, status: newStatus}),
+    credentials:'include'
+  }).catch(()=>{});
+}
+
+// ── Watch Together ────────────────────────────────────────────────────────────
+let _wtFriends = [];
+let _wtSelected = new Set();
+
+async function openWatchTogetherModal() {
+  _wtSelected.clear();
+  document.getElementById('wt-modal').classList.add('open');
+  document.getElementById('wt-search').value = '';
+  document.getElementById('wt-friend-list').innerHTML = '<div class="modal-empty">Loading…</div>';
+  try {
+    const fr = await fetch('/api/friends', {credentials:'include'}).then(r=>r.json());
+    _wtFriends = fr.friends || [];
+    renderWtFriends(_wtFriends);
+  } catch { document.getElementById('wt-friend-list').innerHTML = '<div class="modal-empty">Failed to load</div>'; }
+}
+function closeWatchTogetherModal() {
+  document.getElementById('wt-modal').classList.remove('open');
+}
+function filterWtFriends(q) {
+  renderWtFriends(q ? _wtFriends.filter(f=>f.username.toLowerCase().includes(q.toLowerCase())) : _wtFriends);
+}
+function renderWtFriends(friends) {
+  const list = document.getElementById('wt-friend-list');
+  if (!friends.length) { list.innerHTML = '<div class="modal-empty">No friends found</div>'; return; }
+  list.innerHTML = '';
+  friends.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'modal-friend';
+    const sel = _wtSelected.has(f.id);
+    row.innerHTML = '<div class="modal-friend-av">'+(f.avatar?'<img src="'+f.avatar+'" alt="">':'👤')+'</div>'
+      + '<div style="flex:1"><div class="modal-friend-name">'+f.username+'</div></div>'
+      + '<div style="width:18px;height:18px;border-radius:50%;border:2px solid var(--acc);background:'+(sel?'var(--acc)':'transparent')+'"></div>';
+    row.onclick = () => {
+      if (_wtSelected.has(f.id)) _wtSelected.delete(f.id); else _wtSelected.add(f.id);
+      renderWtFriends(friends);
+      const btn = document.getElementById('wt-invite-btn');
+      btn.style.opacity = _wtSelected.size > 0 ? '1' : '.5';
+      btn.style.pointerEvents = _wtSelected.size > 0 ? 'auto' : 'none';
+    };
+    list.appendChild(row);
+  });
+}
+async function startWatchTogether() {
+  if (!_wtSelected.size || !_series) return;
+  const btn = document.getElementById('wt-invite-btn');
+  btn.textContent = 'Starting…'; btn.disabled = true;
+  try {
+    // Get current progress to start at right episode
+    const prog = JSON.parse(localStorage.getItem('okami_player_progress')||'{}')[seriesId]||{};
+    let epIdx = 0, position = 0;
+    // Find last watched episode
+    let lastTs = 0;
+    Object.entries(prog).forEach(([epNum, epData]) => {
+      if (epData?.updated > lastTs) { lastTs = epData.updated; }
+    });
+    const eps = _series.episodes || [];
+    for (let i = 0; i < eps.length; i++) {
+      const p = prog[eps[i].number];
+      if (p && !p.completed && p.position > 0) { epIdx = i; position = p.position; break; }
+    }
+
+    const r = await fetch('/api/wt/create', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({seriesId, epIdx, position}),
+      credentials:'include'
+    });
+    const d = await r.json();
+    if (!d.ok) { toast('Failed: '+d.error); return; }
+
+    await fetch('/api/wt/invite', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({roomId: d.roomId, friends: [..._wtSelected]}),
+      credentials:'include'
+    });
+
+    toast('✓ Invites sent! Opening player…');
+    closeWatchTogetherModal();
+    // Navigate to player with watch-together room
+    localStorage.setItem('okami_open_series', seriesId);
+    localStorage.setItem('okami_open_ep', String(epIdx));
+    localStorage.setItem('okami_wt_room', JSON.stringify({roomId: d.roomId, isHost: true, position}));
+    setTimeout(() => { location.href = '/player'; }, 800);
+  } catch(e) { toast('Error: '+e.message); }
+  finally { btn.textContent='Invite Selected Friends'; btn.disabled=false; }
+}
+
+init().then(() => { initRatingHover(); loadSeriesStatus(); });
+if(typeof initFabs==="function") initFabs();
+</script>
+<script>
+// ── SHARED FAB JS (friends + messages panels + presence + SSE) ──────────────
+const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function goToProfile(userId, e) { if(e){e.stopPropagation();} location.href='/profile?userId='+encodeURIComponent(userId); }
+// FAB shared state - use window to avoid redeclaration conflicts
+window._myId       = window._myId      ?? null;
+window._fpTab      = window._fpTab     ?? 'online';
+window._fpFriends  = window._fpFriends ?? [];
+window._fpOnline   = window._fpOnline  ?? [];
+window._chatFriend = window._chatFriend?? null;
+window._chatPoll   = window._chatPoll  ?? null;
+window._msgOpen    = window._msgOpen   ?? false;
+window._sseSource  = window._sseSource ?? null;
+
+// ── Presence ─────────────────────────────────────────────────────────────────
+function startPresence() {
+  sendPresencePing();
+  setInterval(sendPresencePing, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sendPresencePing(); });
+}
+function sendPresencePing() {
+  const sid = (typeof curSeries !== 'undefined' && curSeries?.id) ? curSeries.id : '';
+  const ep  = (typeof curEpIdx  !== 'undefined' && curEpIdx  != null) ? curEpIdx : '';
+  fetch('/api/online/ping?sid=' + encodeURIComponent(sid) + '&ep=' + ep, {credentials:'include'}).catch(()=>{});
+}
+
+// ── Poll unread count every 8s (simple, no thread starvation) ─────────────────
+function startSSE() {
+  // Named startSSE for compatibility but uses simple polling
+  pollUnread();
+  setInterval(pollUnread, 5000);
+}
+async function pollUnread() {
+  try { const d = await fetch('/api/unread',{credentials:'include'}).then(r=>r.json()); applyUnread(d.unread||0); } catch{}
+}
+function applyUnread(count) {
+  const btn = document.getElementById('msg-fab-btn');
+  if (btn) btn.classList.toggle('has-unread', count > 0);
+  const badge = document.getElementById('fab-fr-badge');
+  if (badge) { badge.textContent = count > 0 ? count : ''; badge.classList.toggle('vis', count > 0); }
+  if (_msgOpen) loadMsgPanel();
+}
+
+// ── Get my ID ────────────────────────────────────────────────────────────────
+async function getMyId() {
+  if (_myId) return _myId;
+  try { const d = await fetch('/api/auth/me',{credentials:'include'}).then(r=>r.json()); _myId = d?.user?.id; } catch{}
+  return _myId;
+}
+
+// ── Messages panel ───────────────────────────────────────────────────────────
+function toggleMsgPanel() {
+  _msgOpen = !_msgOpen;
+  document.getElementById('msg-panel').classList.toggle('open', _msgOpen);
+  closeFriendsPanel();
+  if (_msgOpen) loadMsgPanel();
+}
+function closeMsgPanel() { _msgOpen = false; document.getElementById('msg-panel').classList.remove('open'); }
+
+async function loadMsgPanel() {
+  const list = document.getElementById('mp-list');
+  list.innerHTML = '<div class="fp-empty">Loading…</div>';
+  try {
+    const myId   = await getMyId();
+    const fr     = await fetch('/api/friends',{credentials:'include'}).then(r=>r.json());
+    const friends = fr.friends || [];
+    if (!friends.length) { list.innerHTML = '<div class="fp-empty">Add friends to chat</div>'; return; }
+    const threads = await Promise.all(friends.map(async f => {
+      try {
+        const d = await fetch('/api/messages?friendId='+f.id,{credentials:'include'}).then(r=>r.json());
+        const msgs = d.messages||[];
+        return {f, unread:msgs.filter(m=>m.to===myId&&!m.read).length, last:msgs[msgs.length-1]||null};
+      } catch { return {f, unread:0, last:null}; }
+    }));
+    threads.sort((a,b)=>(b.unread-a.unread)||((b.last?.ts||0)-(a.last?.ts||0)));
+    const shown = threads.filter(t=>t.last||t.unread);
+    if (!shown.length) { list.innerHTML = '<div class="fp-empty">No messages yet</div>'; return; }
+    list.innerHTML = shown.map(({f,unread,last}) => {
+      let prev = '';
+      if (last) {
+        if (last.wt) prev = '🎬 Watch Together invite';
+        else if (last.series) prev = '🎬 ' + (last.series.title || 'Series');
+        else prev = (last.from===myId?'You: ':'')+last.text;
+      }
+      return '<div class="mp-thread '+(unread?'unread':'')+'" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="mp-from">'+_esc(f.username)+'</div><div class="mp-preview">'+_esc(prev.slice(0,50))+'</div></div>'+(unread?'<span class="mp-ubadge">'+unread+'</span>':'')+'</div>';
+    }).join('');
+  } catch { list.innerHTML = '<div class="fp-empty">Failed to load</div>'; }
+}
+
+// ── Friends panel ─────────────────────────────────────────────────────────────
+function toggleFriendsPanel() {
+  const p = document.getElementById('friends-panel');
+  const isOpen = p.classList.contains('open');
+  if (isOpen) { closeFriendsPanel(); }
+  else { closeMsgPanel(); p.classList.add('open'); loadFriendsPanel(); }
+}
+function closeFriendsPanel() {
+  document.getElementById('friends-panel').classList.remove('open');
+  document.getElementById('cp-panel').classList.remove('open');
+  clearInterval(_chatPoll); _chatPoll = null;
+}
+
+function switchTab(tab) {
+  _fpTab = tab;
+  ['online','all','add'].forEach(t => document.getElementById('fp-tab-'+t)?.classList.toggle('active', t===tab));
+  renderFpTab();
+}
+
+async function loadFriendsPanel() {
+  try {
+    const [fr, on] = await Promise.all([
+      fetch('/api/friends',{credentials:'include'}).then(r=>r.json()),
+      fetch('/api/friends/online',{credentials:'include'}).then(r=>r.json()),
+    ]);
+    _fpFriends = fr.friends||[];
+    _fpOnline  = on.online||[];
+  } catch {}
+  renderFpTab();
+}
+
+function renderFpTab() {
+  const body = document.getElementById('fp-body');
+  if (!body) return;
+  if (_fpTab === 'online') {
+    body.innerHTML = _fpOnline.length ? _fpOnline.map(f =>
+      '<div class="fp-row" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="fp-name">'+_esc(f.username)+'</div><div class="fp-sub">▶ '+_esc(f.seriesTitle||'Watching…')+(f.episode!=null?' · Ep '+f.episode:'')+'</div></div><div class="fp-online-dot"></div></div>'
+    ).join('') : '<div class="fp-empty">No friends online</div>';
+  } else if (_fpTab === 'all') {
+    body.innerHTML = _fpFriends.length ? _fpFriends.map(f =>
+      '<div class="fp-row" onclick="openChat(\''+_esc(f.id)+'\',\''+_esc(f.username)+'\',\''+_esc(f.avatar||'')+'\')"><div class="fp-av" onclick="goToProfile(\''+_esc(f.id)+'\',event)" style="cursor:pointer">'+(f.avatar?'<img src="'+_esc(f.avatar)+'" alt="">':'👤')+'</div><div class="fp-info"><div class="fp-name">'+_esc(f.username)+'</div><div class="fp-sub">Tap to message</div></div></div>'
+    ).join('') : '<div class="fp-empty">No friends yet</div>';
+  } else {
+    body.innerHTML = '<div class="fp-add-row"><input class="fp-add-inp" id="fp-add-inp" placeholder="Username…" autocomplete="off"><button class="fp-add-btn" onclick="addFriend()">Add</button></div><div id="fp-add-res"></div>';
+  }
+}
+
+async function addFriend() {
+  const username = document.getElementById('fp-add-inp')?.value?.trim();
+  if (!username) return;
+  try {
+    const users = await fetch('/api/users',{credentials:'include'}).then(r=>r.json());
+    const list  = Array.isArray(users) ? users : (users.users||[]);
+    const found = list.find(u => u.username?.toLowerCase()===username.toLowerCase());
+    if (!found) { showFabToast('User not found'); return; }
+    const d = await fetch('/api/friends/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({friendId:found.id}),credentials:'include'}).then(r=>r.json());
+    if (d.ok) { showFabToast('✓ You and '+(d.friendName||username)+' are now friends!'); loadFriendsPanel(); }
+    else showFabToast(d.error||'Failed');
+  } catch { showFabToast('Failed'); }
+}
+
+// ── Chat ──────────────────────────────────────────────────────────────────────
+async function openChat(friendId, friendName, friendAvatar) {
+  _chatFriend = {id:friendId, username:friendName, avatar:friendAvatar};
+  document.getElementById('cp-name').textContent = friendName;
+  const av = document.getElementById('cp-av');
+  av.innerHTML = friendAvatar ? '<img src="'+_esc(friendAvatar)+'" alt="">' : '<span>👤</span>';
+  av.style.cursor = 'pointer';
+  av.onclick = e => { e.stopPropagation(); goToProfile(friendId); };
+  document.getElementById('friends-panel').classList.remove('open');
+  document.getElementById('msg-panel').classList.remove('open');
+  _msgOpen = false;
+  document.getElementById('cp-panel').classList.add('open');
+  await loadChatMsgs();
+  clearInterval(_chatPoll);
+  _chatPoll = setInterval(loadChatMsgs, 4000);
+}
+function closeChat() {
+  document.getElementById('cp-panel').classList.remove('open');
+  document.getElementById('friends-panel').classList.add('open');
+  clearInterval(_chatPoll);
+}
+function closeChatAndAll() {
+  document.getElementById('cp-panel').classList.remove('open');
+  document.getElementById('friends-panel').classList.remove('open');
+  clearInterval(_chatPoll);
+}
+async function loadChatMsgs() {
+  if (!_chatFriend) return;
+  try {
+    const myId = await getMyId();
+    const d = await fetch('/api/messages?friendId='+_chatFriend.id,{credentials:'include'}).then(r=>r.json());
+    if (!d.ok) return;
+    const el = document.getElementById('cp-msgs');
+    const atBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 40;
+    // Clear and rebuild
+    el.innerHTML = '';
+    for (const m of (d.messages || [])) {
+      const me   = m.from === myId;
+      const time = new Date(m.ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const wrap = document.createElement('div');
+      wrap.className = 'cm ' + (me ? 'me' : 'them');
+      if (m.wt && m.wt.roomId) {
+        // Watch Together invite
+        const card = document.createElement('div');
+        card.style.cssText = 'background:rgba(10,10,15,.9);border:1px solid rgba(232,98,74,.4);border-radius:10px;overflow:hidden;max-width:220px;';
+        // Cover image
+        if (m.wt.cover) {
+          const coverImg = document.createElement('img');
+          let coverSrc = m.wt.cover;
+          if (coverSrc.startsWith('http')) coverSrc = '/api/proxy/image?url='+encodeURIComponent(coverSrc);
+          coverImg.src = coverSrc;
+          coverImg.style.cssText = 'width:100%;height:110px;object-fit:cover;display:block;';
+          card.appendChild(coverImg);
+        }
+        const inner = document.createElement('div');
+        inner.style.cssText = 'padding:10px 12px;';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:11px;font-weight:600;color:#e8624a;margin-bottom:3px;display:flex;align-items:center;gap:5px;';
+        title.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Watch Together';
+        const series = document.createElement('div');
+        series.style.cssText = 'font-size:13px;font-weight:600;color:#e8e4dc;margin-bottom:8px;line-height:1.3;';
+        series.textContent = m.wt.seriesTitle || 'Unknown Series';
+        inner.appendChild(title); inner.appendChild(series);
+        card.appendChild(inner);
+        const acceptBtn = document.createElement('button');
+        acceptBtn.style.cssText = 'background:#e8624a;color:#fff;border:none;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;width:100%;transition:opacity .15s;';
+        acceptBtn.onmouseover = ()=>acceptBtn.style.opacity='.85';
+        acceptBtn.onmouseout  = ()=>acceptBtn.style.opacity='1';
+        acceptBtn.textContent = '▶ Accept & Join';
+        acceptBtn.onclick = () => {
+          if (typeof acceptWatchTogether === 'function') acceptWatchTogether(m.wt.roomId);
+          else { localStorage.setItem('okami_wt_accept',m.wt.roomId); location.href='/player'; }
+        };
+        card.appendChild(acceptBtn);
+        wrap.appendChild(card);
+        const ts2 = document.createElement('div');
+        ts2.className = 'cm-t';
+        ts2.textContent = new Date(m.ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        wrap.appendChild(ts2);
+        el.appendChild(wrap);
+        continue;
+      } else if (m.series && m.series.id) {
+        // Series share card
+        const card = document.createElement('div');
+        card.className = 'series-card-msg';
+        card.onclick = function(){ window.location.href = '/series/' + encodeURIComponent(m.series.id); };
+        let cover = m.series.cover || '';
+        if (cover && cover.startsWith('http')) cover = '/api/proxy/image?url=' + encodeURIComponent(cover);
+        if (cover) {
+          const img = document.createElement('img');
+          img.src = cover;
+          img.style.cssText = 'width:100%;height:100px;object-fit:cover;display:block;background:#1a1a24';
+          card.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.style.cssText = 'height:60px;background:#1a1a24;display:flex;align-items:center;justify-content:center;font-size:28px';
+          ph.textContent = '🎬';
+          card.appendChild(ph);
+        }
+        const info = document.createElement('div');
+        info.className = 'series-card-msg-info';
+        info.textContent = m.series.title || 'Series';
+        card.appendChild(info);
+        wrap.appendChild(card);
+      } else {
+        const bub = document.createElement('div');
+        bub.className = 'cm-bub';
+        bub.textContent = m.text || '';
+        wrap.appendChild(bub);
+      }
+      const ts = document.createElement('div');
+      ts.className = 'cm-t';
+      ts.textContent = time;
+      wrap.appendChild(ts);
+      el.appendChild(wrap);
+    }
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  } catch(e) { console.warn('loadChatMsgs failed:', e); }
+}
+
+
+async function sendMsg() {
+  if (!_chatFriend) return;
+  const inp  = document.getElementById('cp-inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  try {
+    await fetch('/api/messages/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:_chatFriend.id,text}),credentials:'include'});
+    await loadChatMsgs();
+  } catch {}
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _fabToastTimer;
+function showFabToast(msg) {
+  let el = document.getElementById('fab-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fab-toast';
+    el.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:#111118;border:1px solid #2a2a3a;border-radius:8px;padding:9px 18px;font-size:13px;color:#e8e4dc;opacity:0;transition:all .2s;pointer-events:none;z-index:999;white-space:nowrap;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1'; el.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(_fabToastTimer);
+  _fabToastTimer = setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(10px)'; }, 2500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// Called by each page after it's ready (not auto-run to avoid double-init)
+async function initFabs() {
+  await getMyId();
+  if (!window._fabsInitialized) {
+    window._fabsInitialized = true;
+    startPresence();
+    startSSE();
+    // Close panels when clicking outside
+    document.addEventListener('click', e => {
+      // Use closest() to check if click is inside any FAB panel
+      if (e.target.closest('#friends-fab-wrap') || e.target.closest('#msg-fab-wrap')) return;
+      // Also ignore clicks on rate-hover popup (series page)
+      if (e.target.closest('#rate-hover') || e.target.closest('#hero-rating-wrap')) return;
+      // Close everything
+      const fpOpen  = document.getElementById('friends-panel')?.classList.contains('open');
+      const cpOpen  = document.getElementById('cp-panel')?.classList.contains('open');
+      const mpOpen  = document.getElementById('msg-panel')?.classList.contains('open');
+      if (fpOpen || cpOpen) {
+        closeFriendsPanel();
+        document.getElementById('cp-panel')?.classList.remove('open');
+        clearInterval(window._chatPoll);
+      }
+      if (mpOpen) closeMsgPanel();
+    }, true);  // capture phase so it fires before panel's own click handlers
+  }
+}
+
+</script>
+</body>
+</html>
